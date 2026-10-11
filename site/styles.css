@@ -369,6 +369,13 @@ a { color: var(--color-primary); }
 
 .section-lede { font-size: 18px; color: var(--color-text-secondary); margin: -12px 0 32px; max-width: 36em; }
 
+/* Phones: the headings above already shrink via clamp(); the copy under
+   them follows, so a paragraph isn't the same size as on a desktop. */
+@media (max-width: 640px) {
+  .hero-lede, .section-lede, .feature-text p { font-size: 16px; }
+  .feature-text h3 { font-size: 19px; }
+}
+
 .needs { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; }
 @media (min-width: 700px) { .needs { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) { .needs { grid-template-columns: repeat(4, 1fr); } }

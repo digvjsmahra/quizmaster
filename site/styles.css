@@ -327,7 +327,7 @@ a { color: var(--color-primary); }
 .feature { display: grid; gap: 18px; align-items: center; }
 .feature figure { margin: 0; }
 .feature-text h3 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 8px; }
-.feature-text p { margin: 0; font-size: 17px; color: var(--color-text-secondary); max-width: 30em; }
+.feature-text p { margin: 0; font-size: 17px; color: var(--color-text-secondary); max-width: 30em; text-wrap: pretty; }
 .feature-text p + h3 { margin-top: 28px; }
 @media (min-width: 900px) {
   .features { gap: 64px; }

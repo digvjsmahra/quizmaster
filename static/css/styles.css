@@ -206,7 +206,15 @@ html.qb-resuming #view-join { display: none; }
   align-items: center;
   justify-content: center;
   padding: 24px;
+  /* No double-tap zoom: players mash the buzzer, and after the first tap
+     disables it, iOS can read the next tap as a zoom/pan gesture.
+     Panning and pinch-zoom still work. */
+  touch-action: manipulation;
 }
+/* The buzzer view grows and shrinks as the queue changes. Centred, every
+   change moved the buzzer under players' thumbs (looked like the page
+   scrolling), so this view is anchored to the top and grows downward. */
+.player-wrap:has(#view-buzzer:not(.hidden)) { justify-content: flex-start; }
 
 .player-card {
   background: var(--color-surface);

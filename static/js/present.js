@@ -58,7 +58,7 @@
 
     const container = el('present-board-grid');
     container.innerHTML = '';
-    container.style.gridTemplateColumns = `repeat(${categories.length || 1}, minmax(90px, 1fr))`;
+    container.style.gridTemplateColumns = `repeat(${categories.length || 1}, minmax(0, 1fr))`;
 
     categories.forEach(cat => {
       const h = document.createElement('div');
@@ -109,7 +109,7 @@
     // so a long question-only slide (no answer revealed yet) doesn't have
     // its top silently clipped — same failure mode fitSlideText already
     // guards against on the answer slide below.
-    fitSlideText(questionSlide, questionTextEl, SLIDE_MIN_FONT_PX, SLIDE_FONT_STEP_PX);
+    fitToStage(questionSlide, questionTextEl);
 
     const answerEl = el('present-answer');
     if (!live.answer) {
@@ -161,8 +161,13 @@
   // Stage: dedicated answer slide — question and its media do not persist
   // here by design; only reached via renderQuestionSlide's decision above.
   // ----------------------------------------------------------------
-  const SLIDE_MIN_FONT_PX = 20;
-  const SLIDE_FONT_STEP_PX = 4;
+  // Shrink-to-fit's floor and step are a share of the window, like every
+  // other size on this page: a fixed 20px floor is readable on a laptop but
+  // tiny on a TV. 20px stays as the floor for small windows.
+  function fitToStage(slideEl, textEl) {
+    const minFontPx = Math.max(20, window.innerHeight * 0.025);
+    fitSlideText(slideEl, textEl, minFontPx, Math.max(2, minFontPx / 5));
+  }
   let answerSlideRenderId = 0;
 
   // Resolves once every <img> in container has finished loading (or
@@ -230,7 +235,7 @@
     const renderId = ++answerSlideRenderId;
     waitForImages(mediaEl).then(() => {
       if (renderId !== answerSlideRenderId) return;
-      fitSlideText(el('present-answer-slide'), textEl, SLIDE_MIN_FONT_PX, SLIDE_FONT_STEP_PX);
+      fitToStage(el('present-answer-slide'), textEl);
     });
   }
 
@@ -305,5 +310,29 @@
 
   // Last statement: the template's guard reads this to tell a fully
   // executed script from one that never loaded or died partway.
+  // Re-fit the visible question or answer text when the window changes
+  // size (dragged onto the TV, or made full screen mid-question) — the
+  // font size fitSlideText settled on was for the old size. Doesn't
+  // re-decide inline answer vs answer slide; that stays as revealed.
+  let refitQueued = false;
+  window.addEventListener('resize', () => {
+    if (refitQueued) return;
+    refitQueued = true;
+    requestAnimationFrame(() => {
+      refitQueued = false;
+      for (const [slideId, textId] of [
+        ['present-question-slide', 'present-question-text'],
+        ['present-answer-slide', 'present-answer-slide-text'],
+      ]) {
+        const slideEl = el(slideId);
+        if (slideEl.classList.contains('hidden')) continue;
+        const textEl = el(textId);
+        textEl.style.fontSize = '';
+        slideEl.classList.remove('overflowing');
+        fitToStage(slideEl, textEl);
+      }
+    });
+  });
+
   window.qbReady = true;
 }());

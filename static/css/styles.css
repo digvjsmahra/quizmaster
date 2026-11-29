@@ -1229,28 +1229,36 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 /* ------------------------------------------------------------------ */
 /* Presentation view                                                    */
 /* ------------------------------------------------------------------ */
+/* Everything on the presentation view is sized as a share of the window
+   (vh/vw), never in fixed pixels, so it takes the same proportion of a
+   laptop or a TV — a TV usually reports the same pixel size as a laptop,
+   so fixed sizes came out tiny from across a room. Each size is
+   max(<old px>, <N>vh): the old pixel size is only a floor for small
+   windows, and there's no upper cap. Classes shared with the control
+   center (.cell, .card, .totals-*, .queue-*) are overridden under
+   .present-wrap below, so the control center is unaffected. */
 .present-wrap {
+  --pv-pad: max(12px, 1.4vh);
+  --pv-gap: max(12px, 1.5vh);
+  --pv-label: max(16px, 3.6vh);
+  --pv-label-gap: max(8px, 1vh);
   min-height: 100vh;
   background: var(--color-bg);
-  padding: 16px;
+  padding: var(--pv-pad);
   display: flex;
   flex-direction: column;
 }
 
-.present-header { text-align: center; margin-bottom: 16px; }
-.present-board-label { font-size: clamp(16px, 2.2vh, 30px); font-weight: 700; color: var(--color-text); }
+.present-header { text-align: center; margin-bottom: var(--pv-label-gap); }
+.present-board-label { font-size: var(--pv-label); line-height: 1.25; font-weight: 700; color: var(--color-text); }
 
-/* Presentation is always a dedicated full-screen display, so the stage and
-   its sidebar scale to fill the viewport (vh/vw-based) instead of a small
-   fixed cap — the host shouldn't need to zoom the browser to make this
-   readable (zooming also zooms the control center, since browsers persist
-   zoom per-origin, not per-tab). */
+/* Fills whatever height the padding and header leave. */
 .present-layout {
   display: flex;
-  gap: 16px;
+  gap: var(--pv-gap);
   align-items: stretch;
-  width: 96vw;
-  height: 92vh;
+  width: 100%;
+  height: calc(100vh - 2 * var(--pv-pad) - 1.25 * var(--pv-label) - var(--pv-label-gap));
   margin: 0 auto;
 }
 
@@ -1277,14 +1285,40 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  padding: 24px;
+  padding: max(16px, 2.5vh);
   display: flex;
   flex-direction: column;
   overflow: auto;
 }
 
 .present-board-slide { height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; }
-.present-board-slide .board-grid-wrap { box-shadow: none; padding: 0; background: transparent; width: 100%; }
+/* The board fills the stage: tile rows stretch to share its height, and
+   columns share its width (present.js sets minmax(0, 1fr)) so a long
+   category title wraps instead of pushing columns off the stage. */
+.present-board-slide .board-grid-wrap { box-shadow: none; padding: 0; background: transparent; width: 100%; height: 100%; overflow: hidden; }
+.present-board-slide .board-grid {
+  height: 100%;
+  min-width: 0;
+  gap: max(8px, 1vh);
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
+}
+.present-wrap .cell-header {
+  font-size: max(13px, 2.6vh);
+  padding: max(8px, 1vh) max(10px, 1vh);
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.present-wrap .cell {
+  font-size: max(13px, 2vh);
+  padding: max(8px, 1vh);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.present-wrap .cell-unplayed { font-size: max(16px, 4.5vh); }
 
 .present-question-slide,
 .present-answer-slide {
@@ -1295,27 +1329,26 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   text-align: left;
-  gap: 16px;
+  gap: max(16px, 2vh);
 }
 
 .reviewing-badge {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  font-size: 11px;
+  top: max(12px, 1.2vh);
+  right: max(12px, 1.2vh);
+  font-size: max(11px, 1.6vh);
   font-weight: 600;
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
-  padding: 4px 10px;
+  padding: max(4px, 0.4vh) max(10px, 1vh);
   border-radius: var(--radius-pill);
 }
 
 .present-question-text {
-  /* Lower ceiling than a raw vh-scale would give — a short question
-     reading at 64px dominated the whole stage regardless of how little
-     text there was. fitSlideText (present.js) still shrinks further for
-     anything long enough to overflow even at this smaller cap. */
-  font-size: clamp(24px, 4vh, 44px);
+  /* 4vh, not more — a bigger ratio made a short question dominate the
+     stage. No pixel cap: the same share of the window on a laptop or a
+     TV. fitSlideText (present.js) shrinks anything that still overflows. */
+  font-size: max(24px, 4vh);
   font-weight: 500;
   color: var(--color-text);
   max-width: 90%;
@@ -1341,7 +1374,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 }
 
 .present-answer {
-  font-size: clamp(22px, 4vh, 52px);
+  font-size: max(22px, 4vh);
   font-weight: 500;
   color: var(--color-success-strong-text);
   max-width: 90%;
@@ -1357,7 +1390,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
    (see present.js's renderAnswerSlide): shown full-stage whenever the
    answer carries its own image, or the answer wouldn't fit inline. */
 .present-answer-slide-text {
-  font-size: clamp(32px, 7vh, 88px);
+  font-size: max(32px, 7vh);
   font-weight: 500;
   color: var(--color-success-strong-text);
   max-width: 90%;
@@ -1382,13 +1415,28 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .present-answer-slide.overflowing { justify-content: flex-start; }
 
 .present-sidebar {
-  width: clamp(220px, 18vw, 420px);
+  width: max(220px, 20vw);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--pv-gap);
   overflow-y: auto;
 }
+.present-wrap .card { padding: max(12px, 1.8vh); }
+.present-wrap .totals-title,
+.present-wrap .queue-title { font-size: max(14px, 2.4vh); }
+.present-wrap .totals-title { margin-bottom: max(10px, 1vh); }
+.present-wrap .totals-table th,
+.present-wrap .queue-gap-label,
+.present-wrap .totals-sort-hint { font-size: max(11px, 1.5vh); }
+.present-wrap .totals-table th { padding-bottom: max(6px, 0.6vh); }
+.present-wrap .totals-table td { font-size: max(13px, 2.2vh); padding: max(5px, 0.6vh) 0; }
+.present-wrap .totals-table th:not(:first-child),
+.present-wrap .totals-table td:not(:first-child) { padding-left: max(8px, 1.2vh); }
+.present-wrap .queue-list li { font-size: max(13px, 2.2vh); padding: max(4px, 0.5vh) 0; gap: max(8px, 1vh); }
+.present-wrap .buzz-delta { font-size: max(12px, 2vh); white-space: nowrap; }
+.present-wrap .queue-empty { font-size: max(13px, 2vh); }
+.present-wrap .queue-locked-badge { font-size: max(11px, 1.5vh); }
 
 @media (max-width: 900px) {
   .present-layout { flex-direction: column; height: auto; }

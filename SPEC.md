@@ -252,7 +252,7 @@ is linked from a player-reachable page.
 
 - Route: `/present/<join_code>/<host_token>` (same per-room host token as the control center). Not linked from any player-reachable page. Opened manually by the QM (a plain link in the control center header) — not auto-opened on Start, so there's time to set up Zoom screen-share calmly beforehand; opening it at any point bootstraps full current state, so there's no wrong moment to open it.
 - Read-only, socket-driven; the QM never interacts with it. Intended use: a second browser window on the QM's screen, and *that window* (not the full screen) is what's shared on Zoom.
-- **Layout: a fixed-size stage plus a persistent sidebar.** The stage is one fixed-aspect-ratio box (16:9) that never resizes, showing exactly one of:
+- **Layout: a fixed-shape stage plus a persistent sidebar.** The stage is one fixed-aspect-ratio box (16:9) — its shape never changes with what's on it, though it scales with the window (see **Sizing** below) — showing exactly one of:
   - *Board slide* (resting state, nothing live): the board grid with live tile states (unplayed / awarded-with-names, green or red / passed).
   - *Question slide* (something's live): the question (text + image). Once `answer_reveal` fires, the answer appears one of two ways:
     - **Inline:** if the answer has no `answer_media` and its content fits in the stage alongside the question, it fades in below the question in the same box, via a CSS transition — not a hard cut or a full slide swap.
@@ -263,6 +263,7 @@ is linked from a player-reachable page.
   - The stage never shows scoring controls or upload UI, and never shows an unrevealed answer.
   - Board grid updating on question close is how a closed question visually "grays out."
   - Sidebar (outside the stage, always visible, independent of whatever's on stage): running score totals (a live leaderboard) and the live buzz queue.
+- **Sizing: everything scales with the window.** The board name, category titles, tiles, sidebar (totals and queue), question and answer text, and the padding between them are all sized as a share of the window, never in fixed pixels, so the view takes the same proportion of a laptop or a TV — a TV usually reports the same pixel size as a laptop, so fixed sizes came out unreadable from across a room. Each size has a small pixel floor so a small window is never smaller than before, and no upper cap. The board fills the stage: tile rows share its height and columns share its width, so a long category title wraps rather than pushing columns off the stage. Shrink-to-fit's minimum size scales the same way, and when the window is resized (dragged onto a TV, made full screen) the visible question or answer re-fits; the inline-vs-dedicated answer choice stays as it was made at reveal. There is no manual size control.
 - The host's control-center reveal modal shows the same content (question/answer text + media) as a private judging aid — it's never a fixed-size stage, so it has no slide-swap behavior; it just shows everything inline.
 
 ### Summary view

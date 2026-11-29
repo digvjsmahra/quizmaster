@@ -220,10 +220,18 @@
     if (e.key === 'Enter') document.getElementById('join-btn').click();
   });
 
-  document.getElementById('buzz-btn').addEventListener('click', () => {
-    document.getElementById('buzz-btn').disabled = true;
+  // Buzz the moment a finger lands, not on click: a phone drops the click
+  // if the finger moves even a little (a fat or rolling press), so
+  // presses went missing. Click stays for keyboard Enter/Space; the
+  // disabled guard keeps one press to one buzz.
+  const buzzBtn = document.getElementById('buzz-btn');
+  function buzz() {
+    if (buzzBtn.disabled) return;
+    buzzBtn.disabled = true;
     socket.emit('player:buzz');
-  });
+  }
+  buzzBtn.addEventListener('pointerdown', e => { if (e.button === 0) buzz(); });
+  buzzBtn.addEventListener('click', buzz);
 
   // Last statement: the template's guard reads this to tell a fully
   // executed script from one that never loaded or died partway.

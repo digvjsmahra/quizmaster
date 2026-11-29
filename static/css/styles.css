@@ -382,6 +382,10 @@ html.qb-resuming #view-join { display: none; }
   cursor: pointer;
   transition: transform .08s ease, box-shadow .08s ease, border-bottom-width .08s ease;
   margin: 16px auto;
+  /* A press that starts on the buzzer never pans the page. Otherwise a
+     fat or rolling press scrolled, rubber-banded or pulled-to-refresh
+     the page under the player's finger. */
+  touch-action: none;
 }
 .buzz-btn:hover:not(:disabled) {
   background: var(--buzzer-face-hover);

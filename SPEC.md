@@ -387,7 +387,7 @@ is linked from a player-reachable page.
 
 1. Open the shared link or enter the 4-char code on the landing page → **join screen**: name field + pre-filled code.
 2. Lobby phase → **waiting screen**: "You're in — waiting for the host."
-3. Live phase → **buzzer screen**: one large 3D circular red buzz button. The screen is anchored to the top so the button never moves as the sections below it grow or shrink — a centred layout shifted it under players' thumbs on every queue change. Double-tap zoom is disabled on the player page, since players tap the buzzer repeatedly.
+3. Live phase → **buzzer screen**: one large 3D circular red buzz button. The screen is anchored to the top so the button never moves as the sections below it grow or shrink — a centred layout shifted it under players' thumbs on every queue change. Double-tap zoom is disabled on the player page, since players tap the buzzer repeatedly. The buzz fires the moment a finger lands on the button (not on release), and a press that starts on the button never scrolls the page — a click-based buzz was dropped whenever a fat or rolling press moved a few pixels, and the browser treated it as a scroll instead.
 4. After buzzing → buzzer greys out (disabled) in place; **"Players buzzed"** section appears below showing the full ordered queue with timing badges (⚡ first, +X ms, +X.X s); own row bolded.
 5. **"Others"** section shows all connected players not yet in the queue as chips; names move to "Players buzzed" in real time when they buzz.
 6. If the host freezes the queue before the player buzzes → buzzer greys out with "Host has frozen the queue" label.

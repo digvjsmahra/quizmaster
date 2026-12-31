@@ -67,6 +67,9 @@
       container.appendChild(h);
     });
 
+    // The Celebration look sizes tile numbers by how many rows share the board.
+    container.style.setProperty('--board-rows', values.length || 1);
+
     values.forEach(val => {
       categories.forEach(cat => {
         const cellData = grid[cat] && grid[cat][String(val)];
@@ -276,9 +279,56 @@
   }
 
   // ----------------------------------------------------------------
+  // Celebration look: a confetti burst when a tile gains a positive score
+  // ----------------------------------------------------------------
+  // Tiles holding a positive score, per board index, as last seen. A board
+  // with no entry is being shown for the first time, so nothing on it is new.
+  let positiveTiles = {};
+
+  function celebrateNewScores() {
+    const now = new Set();
+    Object.entries(state.board).forEach(([cat, cells]) => {
+      Object.entries(cells).forEach(([val, cell]) => {
+        if ((cell.entries || []).some(e => e.value > 0)) now.add(`${cat}\n${val}`);
+      });
+    });
+    const before = positiveTiles[state.boardIndex];
+    positiveTiles[state.boardIndex] = now;
+    if (before && Array.from(now).some(tile => !before.has(tile))) confettiBurst();
+  }
+
+  // Few, large pieces: this is usually watched over a video call, where
+  // fine moving detail turns to blocks.
+  function confettiBurst() {
+    if (document.documentElement.dataset.look !== 'celebration') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.createElement('div');
+    layer.className = 'party-burst';
+    for (let i = 0; i < 56; i++) {
+      const piece = document.createElement('i');
+      piece.style.background = `var(--party-${i % 5 + 1})`;
+      layer.appendChild(piece);
+      // Two poppers, one from each bottom corner, firing up and inwards.
+      const fromLeft = i % 2 === 0;
+      const x = (fromLeft ? 1 : -1) * (8 + Math.random() * 60);
+      const peak = -(45 + Math.random() * 50);
+      const spin = 360 + Math.random() * 720;
+      piece.style.left = fromLeft ? '0' : '100%';
+      piece.animate([
+        { transform: 'translate(0, 0) rotate(0deg)', easing: 'cubic-bezier(.1,.7,.4,1)' },
+        { transform: `translate(${x * .8}vw, ${peak}vh) rotate(${spin * .5}deg)`, offset: .4, easing: 'cubic-bezier(.5,0,.9,.6)' },
+        { transform: `translate(${x}vw, 10vh) rotate(${spin}deg)` },
+      ], { duration: 1700 + Math.random() * 500, fill: 'forwards' });
+    }
+    document.querySelector('.present-wrap').appendChild(layer);
+    setTimeout(() => layer.remove(), 2300);
+  }
+
+  // ----------------------------------------------------------------
   // Socket events
   // ----------------------------------------------------------------
   socket.on('connect', () => {
+    positiveTiles = {};  // scores missed while disconnected aren't news
     socket.emit('present:join', { room_id: JOIN_CODE });
   });
 
@@ -294,6 +344,7 @@
       : 'Waiting for quiz content…';
 
     renderTotals(data.totals);
+    celebrateNewScores();
 
     if (state.liveQuestion) {
       el('present-reviewing-badge').classList.toggle('hidden', !state.liveQuestion.reviewing);
@@ -314,8 +365,9 @@
   // size (dragged onto the TV, or made full screen mid-question) — the
   // font size fitSlideText settled on was for the old size. Doesn't
   // re-decide inline answer vs answer slide; that stays as revealed.
+  // A look change moves the padding and fonts, so it re-fits too.
   let refitQueued = false;
-  window.addEventListener('resize', () => {
+  function queueRefit() {
     if (refitQueued) return;
     refitQueued = true;
     requestAnimationFrame(() => {
@@ -332,7 +384,9 @@
         fitToStage(slideEl, textEl);
       }
     });
-  });
+  }
+  window.addEventListener('resize', queueRefit);
+  document.addEventListener('qblookchange', queueRefit);
 
   window.qbReady = true;
 }());

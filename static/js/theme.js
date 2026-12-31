@@ -70,4 +70,40 @@
   }
 
   window.qbTheme = { get: getOverride, toggle, mountToggle };
+
+  // Board look (SPEC.md §8): the presentation view's preset. Stored and
+  // shared between windows the same way as the theme above, and stamped as
+  // <html data-look="...">, which only .present-wrap rules in styles.css
+  // read. To add a look: an entry here plus its block in styles.css.
+  const LOOK_KEY = 'qb_look';
+  const LOOKS = { standard: 'Standard', celebration: 'Celebration' };
+
+  function getLook() {
+    try {
+      const v = localStorage.getItem(LOOK_KEY);
+      return Object.hasOwn(LOOKS, v) ? v : 'standard';
+    } catch (e) { return 'standard'; }
+  }
+
+  function applyLook(look) {
+    document.documentElement.dataset.look = look;
+    document.dispatchEvent(new Event('qblookchange'));
+  }
+
+  function mountLookPicker(select) {
+    select.innerHTML = Object.entries(LOOKS)
+      .map(([id, label]) => `<option value="${id}">${label}</option>`).join('');
+    const render = () => { select.value = document.documentElement.dataset.look; };
+    select.addEventListener('change', () => {
+      try { localStorage.setItem(LOOK_KEY, select.value); } catch (e) { /* private mode — can't reach other windows */ }
+      applyLook(select.value);
+    });
+    document.addEventListener('qblookchange', render);
+    render();
+  }
+
+  applyLook(getLook());
+  window.addEventListener('storage', e => { if (e.key === LOOK_KEY) applyLook(getLook()); });
+
+  window.qbLook = { mountPicker: mountLookPicker };
 })();

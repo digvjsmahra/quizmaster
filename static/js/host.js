@@ -656,6 +656,9 @@
   // needs a toggle of its own.
   window.qbTheme.mountToggle(el('theme-toggle'));
 
+  // Presentation view's look (theme.js) — same per-browser mechanism.
+  window.qbLook.mountPicker(el('look-picker'));
+
   // Start quiz. Always clickable (never a silently-disabled dead end,
   // same lesson as the upload button below) — clicking with no content
   // uploaded yet shows a message immediately instead of doing nothing.

@@ -507,6 +507,13 @@ html.qb-resuming #view-join { display: none; }
   outline: none; box-shadow: 0 0 0 3px var(--color-primary-focus-ring); border-color: var(--color-primary);
 }
 
+/* Presentation look picker */
+.look-picker { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-muted); white-space: nowrap; }
+.look-picker select {
+  height: 34px; padding: 0 8px; font: inherit; font-weight: 600;
+  border: 1.5px solid var(--color-border-input); border-radius: var(--radius-sm);
+}
+
 .phase-badge {
   font-size: 12px;
   font-weight: 600;
@@ -1444,6 +1451,103 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   .present-stage-box { max-height: none; }
   .present-sidebar { width: 100%; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Presentation look: Celebration                                       */
+/* ------------------------------------------------------------------ */
+/* Chosen from the control center's "Board look" picker (theme.js stamps
+   <html data-look>). Scoped to .present-wrap, so no other page changes.
+   One palette in both light and dark: a dark backdrop with cream panels.
+   The first block re-values the shared tokens and is the only place this
+   look's raw colours live; the rules after it are shape and type. */
+:root[data-look="celebration"] .present-wrap {
+  color-scheme: light;
+
+  --color-bg: #27475a;
+  --color-surface: #fffeea;
+  --color-border: #d8d5bd;
+  --color-border-subtle: #aebabd;
+  --color-bg-subtle: #f3f0d8;
+  --color-text: #0b0b0b;
+  --color-text-secondary: #1f2426;
+  --color-text-muted: #4d5659;
+  --color-text-faint: #3d484c;
+  --color-success-bg: #7fd992;
+  --color-success-border: #7fd992;
+  --color-success-text: #06300f;
+  --color-success-strong-text: #0a6b2c;
+  --color-danger: #5c0a0d;
+  --color-danger-bg: #f59a94;
+  --color-danger-border: #f59a94;
+  --shadow-card: 0 4px 18px rgba(0,0,0,.35);
+
+  --look-header: #fbdb48;
+  --look-title: #fffeea;
+  --look-glow: rgba(110,160,180,.45);
+  --look-vignette: rgba(5,14,20,.78);
+  --party-1: #ff4f81;
+  --party-2: #fbdb48;
+  --party-3: #2ec4b6;
+  --party-4: #ff8a3d;
+  --party-5: #b18cff;
+
+  --pv-pad: max(16px, 4vh);
+  --pv-gap: max(16px, 2.5vh);
+
+  position: relative;
+  isolation: isolate;
+  color: var(--color-text);
+  /* Brushed-wall texture: stretched noise under a glow and a vignette. */
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 45%, var(--look-vignette) 115%),
+    radial-gradient(ellipse at 45% 35%, var(--look-glow), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .011' numOctaves='5' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='1600' height='900' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    var(--color-bg);
+}
+
+.party-decor { display: none; }
+:root[data-look="celebration"] .party-decor {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;  /* behind the board and cards, above the backdrop */
+  overflow: hidden;
+  pointer-events: none;
+}
+.party-decor svg { position: absolute; width: 44vh; height: 44vh; top: 0; left: 0; }
+.party-decor svg:nth-child(2) { left: auto; right: 0; transform: scaleX(-1); }
+.party-decor svg:nth-child(3) { top: auto; bottom: 0; transform: scaleY(-1); }
+.party-decor svg:nth-child(4) { top: auto; left: auto; bottom: 0; right: 0; transform: scale(-1); }
+
+.party-burst { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+.party-burst i { position: absolute; top: 100%; width: 2.4vh; height: 1.5vh; }
+
+:root[data-look="celebration"] .present-board-label { color: var(--look-title); letter-spacing: -.01em; }
+/* The board sits straight on the backdrop; questions keep the cream panel. */
+:root[data-look="celebration"] .present-stage-box:has(#present-board-slide:not(.hidden)) {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+:root[data-look="celebration"] .present-board-slide .board-grid { gap: max(4px, .7vh); }
+:root[data-look="celebration"] .present-wrap .cell-header {
+  font-size: max(14px, 2.8vh);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  min-height: 11vh;
+  color: var(--color-text);
+  background: var(--look-header);
+}
+:root[data-look="celebration"] .present-wrap .cell { font-size: max(13px, 2.3vh); font-weight: 600; }
+:root[data-look="celebration"] .present-wrap .cell-unplayed {
+  font-size: max(18px, min(6.5vh, 34vh / var(--board-rows, 5)));
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--color-text);
+  border-color: transparent;
+}
+:root[data-look="celebration"] .present-wrap .cell-passed { border-color: transparent; }
 
 /* ------------------------------------------------------------------ */
 /* Responsive — mobile + tablet (≤ 1024px)                             */

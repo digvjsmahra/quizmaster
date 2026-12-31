@@ -13,6 +13,58 @@
 <body>
 <div class="present-wrap">
 
+  <!-- Celebration look only (hidden by CSS otherwise). One corner of
+       streamers and confetti, mirrored into the other three. -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="party-corner" viewBox="0 0 400 400">
+      <g fill="none" stroke-width="7" stroke-linecap="round">
+        <path d="M0 62 q22 -26 40 -4 t40 -8 t40 -12 t40 -14 t34 -26" style="stroke:var(--party-1)"/>
+        <path d="M62 0 q-30 22 -8 42 t-10 42 t-12 42 t-14 42 t-22 36" style="stroke:var(--party-2)"/>
+        <path d="M210 0 q12 26 32 12 t34 6 t36 -4" style="stroke:var(--party-3)"/>
+      </g>
+      <circle cx="15" cy="76" r="4.5" style="fill:var(--party-1)"/>
+      <rect x="26" y="39" width="13" height="7" transform="rotate(24 26 39)" style="fill:var(--party-2)"/>
+      <rect x="16" y="41" width="13" height="7" transform="rotate(129 16 41)" style="fill:var(--party-3)"/>
+      <rect x="90" y="9" width="13" height="7" transform="rotate(107 90 9)" style="fill:var(--party-4)"/>
+      <circle cx="8" cy="54" r="4.5" style="fill:var(--party-5)"/>
+      <rect x="31" y="29" width="13" height="7" transform="rotate(57 31 29)" style="fill:var(--party-1)"/>
+      <rect x="24" y="236" width="13" height="7" transform="rotate(15 24 236)" style="fill:var(--party-2)"/>
+      <rect x="228" y="22" width="13" height="7" transform="rotate(56 228 22)" style="fill:var(--party-3)"/>
+      <circle cx="7" cy="338" r="4.5" style="fill:var(--party-4)"/>
+      <rect x="168" y="28" width="13" height="7" transform="rotate(146 168 28)" style="fill:var(--party-5)"/>
+      <rect x="15" y="322" width="13" height="7" transform="rotate(46 15 322)" style="fill:var(--party-1)"/>
+      <rect x="47" y="29" width="13" height="7" transform="rotate(48 47 29)" style="fill:var(--party-2)"/>
+      <circle cx="16" cy="223" r="4.5" style="fill:var(--party-3)"/>
+      <rect x="224" y="31" width="13" height="7" transform="rotate(127 224 31)" style="fill:var(--party-4)"/>
+      <rect x="25" y="178" width="13" height="7" transform="rotate(80 25 178)" style="fill:var(--party-5)"/>
+      <rect x="186" y="43" width="13" height="7" transform="rotate(92 186 43)" style="fill:var(--party-1)"/>
+      <circle cx="14" cy="314" r="4.5" style="fill:var(--party-2)"/>
+      <rect x="39" y="18" width="13" height="7" transform="rotate(126 39 18)" style="fill:var(--party-3)"/>
+      <rect x="31" y="290" width="13" height="7" transform="rotate(73 31 290)" style="fill:var(--party-4)"/>
+      <rect x="241" y="9" width="13" height="7" transform="rotate(131 241 9)" style="fill:var(--party-5)"/>
+      <circle cx="18" cy="300" r="4.5" style="fill:var(--party-1)"/>
+      <rect x="365" y="23" width="13" height="7" transform="rotate(19 365 23)" style="fill:var(--party-2)"/>
+      <rect x="27" y="232" width="13" height="7" transform="rotate(80 27 232)" style="fill:var(--party-3)"/>
+      <rect x="138" y="20" width="13" height="7" transform="rotate(127 138 20)" style="fill:var(--party-4)"/>
+      <circle cx="22" cy="189" r="4.5" style="fill:var(--party-5)"/>
+      <rect x="369" y="25" width="13" height="7" transform="rotate(170 369 25)" style="fill:var(--party-1)"/>
+      <rect x="8" y="291" width="13" height="7" transform="rotate(79 8 291)" style="fill:var(--party-2)"/>
+      <rect x="255" y="46" width="13" height="7" transform="rotate(114 255 46)" style="fill:var(--party-3)"/>
+      <circle cx="14" cy="163" r="4.5" style="fill:var(--party-4)"/>
+      <rect x="17" y="24" width="13" height="7" transform="rotate(43 17 24)" style="fill:var(--party-5)"/>
+      <rect x="23" y="203" width="13" height="7" transform="rotate(55 23 203)" style="fill:var(--party-1)"/>
+      <rect x="301" y="11" width="13" height="7" transform="rotate(63 301 11)" style="fill:var(--party-2)"/>
+      <circle cx="17" cy="359" r="4.5" style="fill:var(--party-3)"/>
+      <rect x="39" y="24" width="13" height="7" transform="rotate(140 39 24)" style="fill:var(--party-4)"/>
+    </symbol>
+  </svg>
+  <div class="party-decor" aria-hidden="true">
+    <svg><use href="#party-corner"/></svg>
+    <svg><use href="#party-corner"/></svg>
+    <svg><use href="#party-corner"/></svg>
+    <svg><use href="#party-corner"/></svg>
+  </div>
+
   <header class="present-header">
     <span id="present-board-label" class="present-board-label">Waiting for quiz content…</span>
   </header>

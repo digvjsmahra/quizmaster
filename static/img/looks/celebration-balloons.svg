@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="310" viewBox="1160 500 256 310">
+<defs>
+<radialGradient id="bc" cx=".36" cy=".3" r=".8">
+<stop offset="0" stop-color="#ff9f8b"/>
+<stop offset="1" stop-color="#e9583f"/>
+</radialGradient>
+<radialGradient id="bb" cx=".36" cy=".3" r=".8">
+<stop offset="0" stop-color="#ffd9e2"/>
+<stop offset="1" stop-color="#f497b0"/>
+</radialGradient>
+<radialGradient id="bg" cx=".36" cy=".3" r=".8">
+<stop offset="0" stop-color="#ffe08f"/>
+<stop offset="1" stop-color="#e8a72e"/>
+</radialGradient>
+<radialGradient id="bm" cx=".36" cy=".3" r=".8">
+<stop offset="0" stop-color="#a9e9e0"/>
+<stop offset="1" stop-color="#4fb5aa"/>
+</radialGradient>
+<radialGradient id="bw" cx=".36" cy=".3" r=".8">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#eadcc4"/>
+</radialGradient>
+</defs>
+<path d="M1288 625.16 Q1288.4 714.0 1290 762" fill="none" stroke="#fff6e4" stroke-width="1.8" opacity=".75"/>
+<g transform="translate(1288 566) rotate(0) scale(1.02)">
+<path d="M0 52 L-7 62 H7Z" fill="#eadcc4" />
+<path d="M0 -52 C32 -52 46 -28 44 -2 C42 26 18 52 0 54 C-18 52 -42 26 -44 -2 C-46 -28 -32 -52 0 -52Z" fill="url(#bw)" />
+<path d="M-27 -14 Q-25 -33 -10 -39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+</g>
+<path d="M1216 664 Q1230.8 734.0 1290 762" fill="none" stroke="#fff6e4" stroke-width="1.8" opacity=".75"/>
+<g transform="translate(1216 606) rotate(0) scale(1)">
+<path d="M0 52 L-7 62 H7Z" fill="#f497b0" />
+<path d="M0 -52 C32 -52 46 -28 44 -2 C42 26 18 52 0 54 C-18 52 -42 26 -44 -2 C-46 -28 -32 -52 0 -52Z" fill="url(#bb)" />
+<path d="M-27 -14 Q-25 -33 -10 -39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+</g>
+<path d="M1360 668 Q1346.0 736.0 1290 762" fill="none" stroke="#fff6e4" stroke-width="1.8" opacity=".75"/>
+<g transform="translate(1360 610) rotate(0) scale(1)">
+<path d="M0 52 L-7 62 H7Z" fill="#4fb5aa" />
+<path d="M0 -52 C32 -52 46 -28 44 -2 C42 26 18 52 0 54 C-18 52 -42 26 -44 -2 C-46 -28 -32 -52 0 -52Z" fill="url(#bm)" />
+<path d="M-27 -14 Q-25 -33 -10 -39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+</g>
+<path d="M1254 709.16 Q1261.2 756.0 1290 762" fill="none" stroke="#fff6e4" stroke-width="1.8" opacity=".75"/>
+<g transform="translate(1254 650) rotate(0) scale(1.02)">
+<path d="M0 52 L-7 62 H7Z" fill="#e9583f" />
+<path d="M0 -52 C32 -52 46 -28 44 -2 C42 26 18 52 0 54 C-18 52 -42 26 -44 -2 C-46 -28 -32 -52 0 -52Z" fill="url(#bc)" />
+<path d="M-27 -14 Q-25 -33 -10 -39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+</g>
+<path d="M1326 714 Q1318.8 759.0 1290 762" fill="none" stroke="#fff6e4" stroke-width="1.8" opacity=".75"/>
+<g transform="translate(1326 656) rotate(0) scale(1)">
+<path d="M0 52 L-7 62 H7Z" fill="#e8a72e" />
+<path d="M0 -52 C32 -52 46 -28 44 -2 C42 26 18 52 0 54 C-18 52 -42 26 -44 -2 C-46 -28 -32 -52 0 -52Z" fill="url(#bg)" />
+<path d="M-27 -14 Q-25 -33 -10 -39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+</g>
+<rect x="1254" y="760" width="76" height="40" fill="#ffbfcf" rx="3"/>
+<rect x="1249" y="748" width="86" height="16" fill="#f497b0" rx="3"/>
+<rect x="1286.0" y="748" width="12" height="52" fill="#ff7d66" />
+<path d="M1292.0 748 C1258.0 718 1252.0 750 1292.0 748 C1332.0 750 1326.0 718 1292.0 748Z" fill="#ff7d66" />
+<circle cx="1292.0" cy="747.0" r="5" fill="#ff7d66" opacity="1"/>
+</svg>

@@ -11,7 +11,7 @@ from flask import Flask, render_template, abort, redirect, request, send_file  #
 from flask_socketio import SocketIO  # noqa: E402
 from werkzeug.utils import safe_join  # noqa: E402
 from bundle_loader import MEDIA_MIME_TYPES, extract_media, parse_bundle, sniff_image_format  # noqa: E402
-from game import Game  # noqa: E402
+from game import LOOKS, Game  # noqa: E402
 
 # ------------------------------------------------------------------
 # Server boots content-less — quiz content is uploaded per-room at
@@ -64,7 +64,7 @@ def host_page(join_code, host_token):
     room = rooms.get(join_code)
     if not room or room["host_token"] != host_token:
         abort(404)
-    return render_template("host.html", join_code=join_code, host_token=host_token)
+    return render_template("host.html", join_code=join_code, host_token=host_token, looks=LOOKS, look=room["game"].look)
 
 
 @app.route("/present/<join_code>/<host_token>")
@@ -72,7 +72,7 @@ def present_page(join_code, host_token):
     room = rooms.get(join_code)
     if not room or room["host_token"] != host_token:
         abort(404)
-    return render_template("present.html", join_code=join_code, host_token=host_token)
+    return render_template("present.html", join_code=join_code, host_token=host_token, look=room["game"].look)
 
 
 @app.route("/summary/<join_code>/<host_token>")

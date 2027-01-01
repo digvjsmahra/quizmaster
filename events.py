@@ -96,6 +96,7 @@ def register(socketio, rooms):
         _sid_room[request.sid] = join_code
         join_room(f"host_{join_code}")
         emit("state:full", room["game"].get_full_state())
+        emit("state:look", {"look": room["game"].look})
 
     @socketio.on("host:start_quiz")
     def on_start_quiz():
@@ -297,6 +298,23 @@ def register(socketio, rooms):
             return
         socketio.emit("state:presentation", room["game"].get_presentation_payload(), to=f"present_{join_code}")
 
+    # Its own event rather than a state:presentation field: a look change
+    # must not redraw a live question or replay its answer fade.
+    @socketio.on("host:look_select")
+    def on_look_select(data):
+        join_code = _sid_room.get(request.sid)
+        room = rooms.get(join_code) if join_code else None
+        if not room:
+            return
+        try:
+            room["game"].set_look((data or {}).get("look"))
+        except (ValueError, TypeError) as e:
+            emit("error", {"message": str(e), "context": "look_select"})
+            return
+        payload = {"look": room["game"].look}
+        socketio.emit("state:look", payload, to=f"host_{join_code}")
+        socketio.emit("state:look", payload, to=f"present_{join_code}")
+
     @socketio.on("summary:join")
     def on_summary_join(data):
         join_code = (data.get("room_id") or "").strip()
@@ -315,5 +333,6 @@ def register(socketio, rooms):
             emit("error", {"message": "Room not found", "context": "present_join"})
             return
         join_room(f"present_{join_code}")
+        emit("state:look", {"look": room["game"].look})
         emit("state:presentation", room["game"].get_presentation_payload())
         emit("state:queue", room["game"].get_queue_payload())

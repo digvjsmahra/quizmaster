@@ -54,6 +54,12 @@ class LogEvent:
     data: dict = field(default_factory=dict)
 
 
+# Presentation-view looks (SPEC.md §8), in picker order: id -> label. The
+# only place looks are named; each id also needs its token block in
+# styles.css and its files in static/img/looks/.
+LOOKS = {"standard": "Standard", "celebration": "Celebration"}
+
+
 class Game:
     def __init__(self, questions: dict[str, list[BundleQuestion]] | None = None):
         self.questions: dict[str, list[BundleQuestion]] = {}
@@ -76,6 +82,7 @@ class Game:
         # host-only, so the control center can name the loaded quiz after a
         # reload or in a second tab.
         self.bundle_name: str | None = None
+        self.look: str = "standard"
         self.event_log: list[LogEvent] = []
 
     def load_questions(self, questions: dict[str, list[BundleQuestion]]) -> None:
@@ -234,6 +241,11 @@ class Game:
         if not (0 <= index < len(self._boards)):
             raise ValueError("Unknown board")
         self.current_board_index = index
+
+    def set_look(self, look: str) -> None:
+        if look not in LOOKS:
+            raise ValueError("Unknown board look")
+        self.look = look
 
     def get_live_question_payload(self) -> dict:
         if not self.live_question:

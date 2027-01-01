@@ -616,6 +616,13 @@
     }
   });
 
+  socket.on('state:look', ({ look }) => {
+    el('look-picker').value = look;
+    el('look-options').querySelectorAll('.look-option').forEach(option => {
+      option.setAttribute('aria-pressed', String(option.dataset.look === look));
+    });
+  });
+
   socket.on('state:queue', (data) => {
     renderQueue(data);
   });
@@ -652,12 +659,17 @@
   });
 
   // Theme override for this browser (theme.js) — also repaints this
-  // browser's presentation/summary windows, so the screen-share never
-  // needs a toggle of its own.
+  // browser's summary window.
   window.qbTheme.mountToggle(el('theme-toggle'));
 
-  // Presentation view's look (theme.js) — same per-browser mechanism.
-  window.qbLook.mountPicker(el('look-picker'));
+  // Presentation view's look: room state, so both controls only ask, and
+  // show whatever state:look answers.
+  function selectLook(look) { socket.emit('host:look_select', { look }); }
+  el('look-picker').addEventListener('change', e => selectLook(e.target.value));
+  el('look-options').addEventListener('click', e => {
+    const option = e.target.closest('.look-option');
+    if (option) selectLook(option.dataset.look);
+  });
 
   // Start quiz. Always clickable (never a silently-disabled dead end,
   // same lesson as the upload button below) — clicking with no content

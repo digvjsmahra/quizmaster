@@ -22,7 +22,13 @@
     <div class="host-header-actions">
       <a href="/present/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="present-link">🖥 Open presentation view →</a>
       <a href="/summary/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="present-link">📊 Open summary →</a>
-      <label class="look-picker">Board look <select id="look-picker"></select></label>
+      <label class="look-picker">Board look
+        <select id="look-picker" autocomplete="off">
+          {% for id, label in looks.items() %}
+          <option value="{{ id }}"{% if id == look %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
       <button type="button" class="theme-btn" id="theme-toggle"></button>
       <span id="reconnect-badge" class="phase-badge offline hidden">⚠ Reconnecting…</span>
       <span id="phase-badge" class="phase-badge lobby">⏱ Lobby</span>
@@ -163,6 +169,21 @@
         <!-- Board grid -->
         <div class="board-grid-wrap">
           <div class="board-grid" id="board-grid"></div>
+        </div>
+
+        <!-- Board look: the header dropdown's choice, with pictures. Both
+             follow state:look (host.js). -->
+        <div class="look-options-block lobby-only">
+          <p class="look-options-title" id="look-options-title">Board look</p>
+          <p class="look-options-hint">How the presentation view will look. You can change it at any time from the top of this page.</p>
+          <div class="look-options" id="look-options" role="group" aria-labelledby="look-options-title">
+            {% for id, label in looks.items() %}
+            <button type="button" class="look-option" data-look="{{ id }}" aria-pressed="{{ 'true' if id == look else 'false' }}">
+              <img src="/static/img/looks/{{ id }}-thumb.png?v={{ asset_version }}" width="384" height="216" alt="">
+              <span>{{ label }}</span>
+            </button>
+            {% endfor %}
+          </div>
         </div>
 
         <!-- Board modal: pre-Start peek or the live reveal flow, covers

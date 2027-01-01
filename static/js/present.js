@@ -67,7 +67,7 @@
       container.appendChild(h);
     });
 
-    // The Celebration look sizes tile numbers by how many rows share the board.
+    // Tile numbers are sized by how many rows share the board.
     container.style.setProperty('--board-rows', values.length || 1);
 
     values.forEach(val => {
@@ -199,6 +199,11 @@
     const stageStyle = getComputedStyle(stage);
     const availableHeight = stage.clientHeight
       - parseFloat(stageStyle.paddingTop) - parseFloat(stageStyle.paddingBottom);
+
+    // Images are capped as a share of the stage (styles.css). A percentage
+    // would stop applying while measure() sets the slide to auto height, so
+    // a large picture counted at full size and shrank the text for nothing.
+    stage.style.setProperty('--stage-h', `${availableHeight}px`);
 
     function measure() {
       slideEl.style.height = 'auto';
@@ -332,6 +337,11 @@
     socket.emit('present:join', { room_id: JOIN_CODE });
   });
 
+  socket.on('state:look', ({ look }) => {
+    document.documentElement.dataset.look = look;
+    queueRefit();
+  });
+
   socket.on('state:presentation', (data) => {
     state.boardName = data.board_name;
     state.boardIndex = data.board_index;
@@ -365,7 +375,7 @@
   // size (dragged onto the TV, or made full screen mid-question) — the
   // font size fitSlideText settled on was for the old size. Doesn't
   // re-decide inline answer vs answer slide; that stays as revealed.
-  // A look change moves the padding and fonts, so it re-fits too.
+  // A look change can move the padding, so it re-fits too.
   let refitQueued = false;
   function queueRefit() {
     if (refitQueued) return;
@@ -386,7 +396,6 @@
     });
   }
   window.addEventListener('resize', queueRefit);
-  document.addEventListener('qblookchange', queueRefit);
 
   window.qbReady = true;
 }());

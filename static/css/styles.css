@@ -1425,7 +1425,8 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 
 .present-question-media {
   max-width: 80%;
-  max-height: calc(.4 * var(--stage-h, 60vh));  /* --stage-h: present.js */
+  --media-h: calc(.4 * var(--stage-h, 60vh));  /* --stage-h: present.js */
+  max-height: var(--media-h);
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -1436,7 +1437,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   flex: 1 1 0%;
   min-width: 0;
   max-width: 100%;
-  max-height: 100%;
+  max-height: var(--media-h);  /* not 100%: Safari ignores that here, and the picture overflows */
   object-fit: contain;
   border-radius: var(--radius-md);
 }
@@ -1481,7 +1482,8 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 
 .present-answer-slide-media {
   max-width: 85%;
-  max-height: calc(.7 * var(--stage-h, 60vh));
+  --media-h: calc(.7 * var(--stage-h, 60vh));
+  max-height: var(--media-h);
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -1816,17 +1818,128 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/food-right.svg") right 18.6vw bottom 0 / auto calc(12.84 * var(--u)) no-repeat;
 }
 
+:root[data-look="halloween"] .present-wrap {
+  color-scheme: dark;
+
+  --color-bg: #1c1029;
+  --color-surface: #553a72;
+  --color-border: #513a66;
+  --color-border-subtle: #513a66;
+  --color-bg-subtle: #4b2e68;
+  --color-text: #fbeedd;
+  --color-text-secondary: #fbeedd;
+  --color-text-muted: #c6b4d3;
+  --color-text-faint: #c6b4d3;
+  --color-success-bg: #74d092;
+  --color-success-border: #74d092;
+  --color-success-text: #0a3118;
+  --color-success-strong-text: #86e3a5;
+  --color-danger: #5b0828;
+  --color-danger-bg: #ff9fc0;
+  --color-danger-border: #ff9fc0;
+  --color-warning-bg: #f58a25;
+  --color-warning-text: #22102e;
+  --shadow-card: none;
+
+  --look-title: #ffe7c4;
+  --look-title-bg: #1f122c;
+  --look-header: #f58a25;
+  --look-header-text: #22102e;
+  --look-tile: #4b2e68;
+  --look-number: #ffc27a;
+  --look-passed: #5d5266;
+  --look-passed-text: #ded5e4;
+  --look-card: #2b1a3c;
+  --look-panel-border: max(2px, .25vh) solid #b8682e;
+  --look-panel-shadow: 0 10px 36px rgba(0,0,0,.45);
+  --look-rule: #8467a0;
+
+  background: linear-gradient(var(--color-bg), #3b1f4e 60%, #9a4630);
+}
+/* The moon sits under the sidebar. House, gravestones and their pumpkins keep
+   to the middle; the fence and the cat's pumpkins keep to the sides. */
+:root[data-look="halloween"] .look-art {
+  background:
+    url("../img/looks/halloween-pumpkin-left.svg") calc(55.56 * var(--u)) 100% / auto calc(14.81 * var(--u)) no-repeat,
+    url("../img/looks/halloween-pumpkins-middle.svg") calc(50% + 26.54 * var(--u)) 100% / auto calc(17.28 * var(--u)) no-repeat,
+    url("../img/looks/halloween-pumpkins-right.svg") 100% 100% / auto calc(17.28 * var(--u)) no-repeat,
+    url("../img/looks/halloween-floor.svg") 50% 100% / auto calc(3.7 * var(--u)) no-repeat,
+    url("../img/looks/halloween-fence.svg") 0 100% / auto calc(9.88 * var(--u)) no-repeat,
+    url("../img/looks/halloween-house.svg") calc(50% - 0.62 * var(--u)) 100% / auto calc(14.81 * var(--u)) no-repeat,
+    url("../img/looks/halloween-cat.svg") right calc(39.51 * var(--u)) bottom 0 / auto calc(11.11 * var(--u)) no-repeat,
+    url("../img/looks/halloween-hills.svg") 50% 100% / auto calc(11.11 * var(--u)) no-repeat,
+    url("../img/looks/halloween-moon.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 22.1 * var(--u)) bottom calc(3.83 * var(--u)) / auto calc(43.21 * var(--u)) no-repeat,
+    url("../img/looks/halloween-top-left.svg") 0 0 / auto calc(10.62 * var(--u)) no-repeat,
+    url("../img/looks/halloween-top-right.svg") 100% 0 / auto calc(10.62 * var(--u)) no-repeat;
+}
+
+:root[data-look="diwali"] .present-wrap {
+  color-scheme: light;
+
+  --color-bg: #46305c;
+  --color-surface: #fdf4e3;
+  --color-border: #ecdcc8;
+  --color-border-subtle: #ecdcc8;
+  --color-bg-subtle: #f6ead6;
+  --color-text: #3d1f38;
+  --color-text-secondary: #3d1f38;
+  --color-text-muted: #75596c;
+  --color-text-faint: #75596c;
+  --color-success-bg: #a3d3a0;
+  --color-success-border: #a3d3a0;
+  --color-success-text: #153d1c;
+  --color-success-strong-text: #22703a;
+  --color-danger: #560f1b;
+  --color-danger-bg: #ee9a98;
+  --color-danger-border: #ee9a98;
+  --color-warning-bg: #e5b05c;
+  --color-warning-text: #3d1f38;
+  --shadow-card: none;
+
+  --look-title: #fff3dc;
+  --look-title-bg: #4c335e;
+  --look-header: #e5b05c;
+  --look-header-text: #3d1f38;
+  --look-tile: #fdf4e3;
+  --look-number: #5a2d52;
+  --look-passed: #cbbcc6;
+  --look-passed-text: #463844;
+  --look-card: #fdf4e3;
+  --look-panel-border: 0 solid transparent;
+  --look-panel-shadow: none;
+  --look-rule: #e0c9ae;
+  --party-1: #e39a2d;
+  --party-2: #d9527a;
+  --party-3: #96508f;
+
+  background: linear-gradient(var(--color-bg), #8a5272 60%, #d99a86);
+}
+:root[data-look="diwali"] .look-art {
+  background:
+    url("../img/looks/diwali-diyas.svg") 50% 100% / auto calc(14.81 * var(--u)) no-repeat,
+    url("../img/looks/diwali-rangoli-left.svg") 0 100% / auto calc(16.67 * var(--u)) no-repeat,
+    url("../img/looks/diwali-rangoli-right.svg") 100% 100% / auto calc(16.67 * var(--u)) no-repeat,
+    url("../img/looks/diwali-ledge.svg") 0 100% / auto calc(4.94 * var(--u)) no-repeat,
+    url("../img/looks/diwali-sky-left.svg") calc(17.28 * var(--u)) 0 / auto calc(12.35 * var(--u)) no-repeat,
+    url("../img/looks/diwali-sky-right.svg") right calc(15.43 * var(--u)) top 0 / auto calc(12.35 * var(--u)) no-repeat;
+}
+
 /* Keeps a long board name readable where it reaches the artwork */
-:root:is([data-look="celebration"], [data-look="travel"], [data-look="food"]) .present-board-label {
+:root:is([data-look="celebration"], [data-look="travel"], [data-look="food"], [data-look="halloween"], [data-look="diwali"]) .present-board-label {
   padding: 0 .5em;
   border-radius: var(--radius-pill);
   background: var(--look-title-bg);
   box-shadow: 0 0 .5em .2em var(--look-title-bg);
 }
 
-/* Celebration only: fired by present.js when a tile gains a positive score */
+/* Celebration's confetti and Diwali's fireworks: fired by present.js when a
+   tile gains its first positive score */
 .party-burst { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
-.party-burst i { position: absolute; top: 100%; width: 2.4vh; height: 1.5vh; }
+.party-burst > i { position: absolute; top: 100%; width: 2.4vh; height: 1.5vh; }
+/* One firework: a point in the sky holding its spark and the rays it opens into */
+.firework { position: absolute; }
+.firework i { position: absolute; left: -.45vh; top: -2vh; width: .9vh; height: 4vh; border-radius: 1vh; opacity: 0; }
+.firework .spark { left: -.7vh; top: -1.6vh; width: 1.4vh; height: 3.2vh; }
 
 /* ------------------------------------------------------------------ */
 /* Responsive — mobile + tablet (≤ 1024px)                             */

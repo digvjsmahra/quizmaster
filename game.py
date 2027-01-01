@@ -63,6 +63,8 @@ LOOKS = {
     "celebration": "Celebration",
     "travel": "Travel",
     "food": "Food",
+    "halloween": "Halloween",
+    "diwali": "Diwali",
 }
 
 

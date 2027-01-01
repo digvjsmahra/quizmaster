@@ -284,7 +284,8 @@
   }
 
   // ----------------------------------------------------------------
-  // Celebration look: a confetti burst when a tile gains a positive score
+  // Celebration and Diwali: a short burst when a tile gains its first
+  // positive score
   // ----------------------------------------------------------------
   // Tiles holding a positive score, per board index, as last seen. A board
   // with no entry is being shown for the first time, so nothing on it is new.
@@ -299,16 +300,22 @@
     });
     const before = positiveTiles[state.boardIndex];
     positiveTiles[state.boardIndex] = now;
-    if (before && Array.from(now).some(tile => !before.has(tile))) confettiBurst();
+    if (before && Array.from(now).some(tile => !before.has(tile))) celebrate();
   }
 
-  // Few, large pieces: this is usually watched over a video call, where
-  // fine moving detail turns to blocks.
-  function confettiBurst() {
-    if (document.documentElement.dataset.look !== 'celebration') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Few, large pieces in both: this is usually watched over a video call,
+  // where fine moving detail turns to blocks.
+  function celebrate() {
+    const burst = { celebration: confetti, diwali: fireworks }[document.documentElement.dataset.look];
+    if (!burst || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const layer = document.createElement('div');
     layer.className = 'party-burst';
+    burst(layer);
+    document.querySelector('.present-wrap').appendChild(layer);
+    setTimeout(() => layer.remove(), 2300);
+  }
+
+  function confetti(layer) {
     for (let i = 0; i < 56; i++) {
       const piece = document.createElement('i');
       piece.style.background = `var(--party-${i % 5 + 1})`;
@@ -325,8 +332,47 @@
         { transform: `translate(${x}vw, 10vh) rotate(${spin}deg)` },
       ], { duration: 1700 + Math.random() * 500, fill: 'forwards' });
     }
-    document.querySelector('.present-wrap').appendChild(layer);
-    setTimeout(() => layer.remove(), 2300);
+  }
+
+  // Four fireworks, one after another: each rises from a diya, opens into a
+  // ring of rays and fades.
+  function fireworks(layer) {
+    // Diyas to rise from, as their distance from the middle of the row in
+    // artwork units (styles.css, --u), and how far down the window each opens.
+    const shots = [[-48, 30], [16, 20], [-16, 38], [48, 26]];
+    shots.forEach(([x, top], n) => {
+      const firework = document.createElement('div');
+      firework.className = 'firework';
+      firework.style.left = `calc(50% + ${x} * var(--u))`;
+      firework.style.top = `${top}vh`;
+      const delay = n * 260;
+      const add = (colour, frames, timing) => {
+        const piece = document.createElement('i');
+        piece.style.background = `var(--party-${colour % 3 + 1})`;
+        firework.appendChild(piece);
+        piece.animate(frames, { fill: 'both', ...timing });
+        return piece;
+      };
+      add(0, [
+        { transform: `translateY(calc(${100 - top}vh - 9 * var(--u)))`, opacity: 1 },
+        { transform: 'translateY(0)', opacity: 1, offset: .99 },
+        { transform: 'translateY(0)', opacity: 0 },
+      ], { delay, duration: 450, easing: 'cubic-bezier(.2,.6,.4,1)' }).className = 'spark';
+      const ring = (count, reach, colour) => {
+        for (let i = 0; i < count; i++) {
+          const turn = `rotate(${360 * i / count}deg)`;
+          add(colour, [
+            { transform: `${turn} translateY(-1vh) scaleY(.3)`, opacity: 0 },
+            { transform: `${turn} translateY(-${reach * .6}vh) scaleY(1)`, opacity: 1, offset: .25 },
+            { transform: `${turn} translateY(-${reach * .95}vh) scaleY(.9)`, opacity: .9, offset: .6 },
+            { transform: `${turn} translateY(-${reach}vh) scaleY(.4)`, opacity: 0 },
+          ], { delay: delay + 420, duration: 950, easing: 'ease-out' });
+        }
+      };
+      ring(16, 17, n);
+      ring(8, 9, n + 1);
+      layer.appendChild(firework);
+    });
   }
 
   // ----------------------------------------------------------------

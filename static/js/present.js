@@ -108,18 +108,22 @@
     questionTextEl.textContent = live.question || '';
     el('present-question-media').innerHTML = mediaImagesHtml(live.question_media, 'present-media');
 
+    // Clear the previous question's answer before anything is measured:
+    // measuring with it still shown makes its divider line fade out on
+    // the new question.
+    const answerEl = el('present-answer');
+    if (!live.answer) {
+      answerEl.textContent = '';
+      answerEl.classList.remove('answer-shown');
+    }
+
     // Shrink the question to fit before deciding anything about the answer,
     // so a long question-only slide (no answer revealed yet) doesn't have
     // its top silently clipped — same failure mode fitSlideText already
     // guards against on the answer slide below.
     fitToStage(questionSlide, questionTextEl);
 
-    const answerEl = el('present-answer');
-    if (!live.answer) {
-      answerEl.textContent = '';
-      answerEl.classList.remove('answer-shown');
-      return;
-    }
+    if (!live.answer) return;
 
     // Decide inline fade-in (today's behavior) vs. the dedicated full-stage
     // answer slide: an answer with its own image always gets the full

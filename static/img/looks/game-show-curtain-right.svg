@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="2210" viewBox="0 -1400 112 2210">
+<defs>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#3d0712"/>
+<stop offset=".35" stop-color="#8e1a2c"/>
+<stop offset=".55" stop-color="#a82438"/>
+<stop offset=".8" stop-color="#6b1020"/>
+<stop offset="1" stop-color="#3d0712"/>
+</linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f3d797"/>
+<stop offset="1" stop-color="#b98a3c"/>
+</linearGradient>
+</defs>
+<g transform="translate(112 0) scale(-1 1)">
+<path d="M-8 -1400 H12 V0 C12 420 12 560 6 704 C6 740 21 760 21 812 H-14 C-14 760 -4 740 -4 704 C2 560 -8 420 -8 0Z" fill="url(#fold)" />
+<path d="M8 -1400 H28 V0 C28 420 19 560 13 704 C13 740 50 760 50 812 H15 C15 760 3 740 3 704 C9 560 8 420 8 0Z" fill="url(#fold)" />
+<path d="M24 -1400 H44 V0 C44 420 26 560 20 704 C20 740 79 760 79 812 H44 C44 760 10 740 10 704 C16 560 24 420 24 0Z" fill="url(#fold)" />
+<path d="M40 -1400 H60 V0 C60 420 33 560 27 704 C27 740 108 760 108 812 H73 C73 760 17 740 17 704 C23 560 40 420 40 0Z" fill="url(#fold)" />
+<rect x="-4" y="698" width="34" height="12" fill="url(#brass)" rx="5"/>
+</g>
+</svg>

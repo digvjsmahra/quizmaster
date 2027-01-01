@@ -57,7 +57,13 @@ class LogEvent:
 # Presentation-view looks (SPEC.md §8), in picker order: id -> label. The
 # only place looks are named; each id also needs its token block in
 # styles.css and its files in static/img/looks/.
-LOOKS = {"standard": "Standard", "celebration": "Celebration"}
+LOOKS = {
+    "standard": "Standard",
+    "game-show": "Game show",
+    "celebration": "Celebration",
+    "travel": "Travel",
+    "food": "Food",
+}
 
 
 class Game:

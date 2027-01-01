@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="126" viewBox="-960 684 2400 126">
+<path d="M890 810 Q950 760 1040 758 H1440 V810Z" fill="#2f9aa0" />
+<rect x="980" y="772" width="40" height="3" fill="#bfe6df" rx="1.5"/>
+<rect x="1060" y="766" width="28" height="3" fill="#bfe6df" rx="1.5"/>
+<rect x="1130" y="776" width="46" height="3" fill="#bfe6df" rx="1.5"/>
+<rect x="1340" y="768" width="36" height="3" fill="#bfe6df" rx="1.5"/>
+<path d="M1060 762 H1108 L1098 774 H1070Z" fill="#123c44" />
+<path d="M1082 758 V712 L1108 758Z" fill="#fff3d9" />
+<path d="M1078 758 V722 L1060 758Z" fill="#d9573f" />
+<path d="M-960 810 V792 H900 Q1010 796 1120 784 Q1270 768 1440 776 V810Z" fill="#f3c57c" />
+<path d="M1196 792 Q1204 750 1188 716" fill="none" stroke="#7b4a2c" stroke-width="7" stroke-linecap="round"/>
+<path d="M1188 716 Q1162 700 1144 728 Q1172.4 718.8 1188 716Z" fill="#0f6b74" />
+<path d="M1188 716 Q1214 700 1232 730 Q1203.6 718.8 1188 716Z" fill="#0f6b74" />
+<path d="M1188 716 Q1162 718 1158 748 Q1172.4 722.4 1188 716Z" fill="#0f6b74" />
+<path d="M1188 716 Q1216 718 1220 750 Q1204.8 722.4 1188 716Z" fill="#0f6b74" />
+<path d="M1188 716 Q1178 702 1192 694 Q1182.0 719.2 1188 716Z" fill="#0f6b74" />
+<path d="M1262 738 V728 H1290 V738" fill="none" stroke="#123c44" stroke-width="5"/>
+<rect x="1238" y="738" width="76" height="56" fill="#d9573f" rx="7"/>
+<rect x="1252" y="738" width="6" height="56" fill="#f8d79c" />
+<rect x="1294" y="738" width="6" height="56" fill="#f8d79c" />
+<ellipse cx="1372" cy="788" rx="44" ry="9" fill="#fff3d9"/>
+<path d="M1349 786 Q1350 756 1372 756 Q1394 756 1395 786Z" fill="#fff3d9" />
+<path d="M1349 786 Q1349 779 1351 774 H1393 Q1395 779 1395 786Z" fill="#d9573f" />
+</svg>

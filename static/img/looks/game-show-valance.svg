@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="72" viewBox="0 0 120 72">
+<defs>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#3d0712"/>
+<stop offset=".35" stop-color="#8e1a2c"/>
+<stop offset=".55" stop-color="#a82438"/>
+<stop offset=".8" stop-color="#6b1020"/>
+<stop offset="1" stop-color="#3d0712"/>
+</linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#12060b" stop-opacity=".5"/>
+<stop offset=".5" stop-color="#12060b" stop-opacity="0"/>
+<stop offset="1" stop-color="#12060b" stop-opacity=".35"/>
+</linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f3d797"/>
+<stop offset="1" stop-color="#b98a3c"/>
+</linearGradient>
+</defs>
+<path d="M0.0 0 H30.6 V62.5 Q15.0 57.6 0.0 46.0Z" fill="url(#fold)" />
+<path d="M30.0 0 H60.6 V68.0 Q45.0 68.6 30.0 62.5Z" fill="url(#fold)" />
+<path d="M60.0 0 H90.6 V62.5 Q75.0 68.6 60.0 68.0Z" fill="url(#fold)" />
+<path d="M90.0 0 H120.6 V46.0 Q105.0 57.6 90.0 62.5Z" fill="url(#fold)" />
+<path d="M0 46 Q60 90 120 46" fill="none" stroke="url(#brass)" stroke-width="3"/>
+<rect x="0" y="0" width="120" height="46" fill="url(#shade)" />
+</svg>

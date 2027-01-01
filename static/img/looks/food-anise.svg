@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="64" viewBox="1340 746 80 64">
+<g transform="translate(1380 786) rotate(10) scale(0.9)">
+<circle cx="2.0" cy="4.0" r="26" fill="#1d4456" opacity="0.14"/>
+<g transform="rotate(0.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(45.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(90.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(135.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(180.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(225.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(270.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<g transform="rotate(315.0)">
+<path d="M0 0 Q12 -16 0 -38 Q-12 -16 0 0Z" fill="#8a4a26" />
+<ellipse cx="0" cy="-20" rx="3.2" ry="6" fill="#e2a862" opacity="1" transform="rotate(0 0 -20)"/>
+</g>
+<circle cx="0.0" cy="0.0" r="5" fill="#6b3619" opacity="1"/>
+</g>
+</svg>

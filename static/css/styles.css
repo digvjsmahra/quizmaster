@@ -1288,7 +1288,9 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .look-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
 .present-header { text-align: center; margin-bottom: var(--pv-label-gap); }
-.present-board-label { font-size: var(--pv-label); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; color: var(--look-title); }
+/* A block the width of its text, so a look's backing stays in one piece when
+   a long name wraps. */
+.present-board-label { display: block; width: fit-content; margin: 0 auto; font-size: var(--pv-label); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; color: var(--look-title); }
 
 /* Fills whatever height the padding and header leave. */
 .present-layout {
@@ -1585,6 +1587,64 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   background: url("../img/looks/standard-footlights.svg") 50% 100% / auto calc(14 * var(--u)) no-repeat;
 }
 
+:root[data-look="game-show"] .present-wrap {
+  color-scheme: dark;
+
+  --color-bg: #120d18;
+  --color-surface: #3a2f50;
+  --color-border: #43394f;
+  --color-border-subtle: #43394f;
+  --color-bg-subtle: #29213a;
+  --color-text: #f8f1e4;
+  --color-text-secondary: #f8f1e4;
+  --color-text-muted: #bdb2c6;
+  --color-text-faint: #bdb2c6;
+  --color-success-bg: #5cc48a;
+  --color-success-border: #5cc48a;
+  --color-success-text: #06301a;
+  --color-success-strong-text: #7fe0aa;
+  --color-danger: #4a0709;
+  --color-danger-bg: #ffa39c;
+  --color-danger-border: #ffa39c;
+  --color-warning-bg: #f0c76e;
+  --color-warning-text: #2b0f16;
+  --shadow-card: none;
+
+  --look-title: #fbefd6;
+  --look-title-bg: #2b0710;
+  --look-title-edge: #d6b06a;
+  --look-header: #f6ead2;
+  --look-header-text: #2b0f16;
+  --look-tile: #29213a;
+  --look-number: #f0c76e;
+  --look-passed: #4a4355;
+  --look-passed-text: #d3ccdb;
+  --look-card: #211a2f;
+  --look-panel-border: max(2px, .25vh) solid #a5854c;
+  --look-panel-shadow: 0 10px 36px rgba(0,0,0,.45);
+  --look-rule: #6e6085;
+
+  background: radial-gradient(ellipse 90% 90% at 50% 0, rgba(255,220,160,.22), rgba(255,220,160,0)), var(--color-bg);
+}
+/* The curtain files are drawn far taller than any window and pinned to the
+   floor, so they reach the top without stretching. The valance repeats, with
+   the join between two scallops at the window's centre. */
+:root[data-look="game-show"] .look-art {
+  background:
+    url("../img/looks/game-show-valance.svg") calc(50% + 7.41 * var(--u)) 0 / auto calc(8.89 * var(--u)) repeat-x,
+    url("../img/looks/game-show-curtain-left.svg") 0 100% / auto calc(272.84 * var(--u)) no-repeat,
+    url("../img/looks/game-show-curtain-right.svg") 100% 100% / auto calc(272.84 * var(--u)) no-repeat,
+    url("../img/looks/game-show-stage.svg") 50% 100% / auto calc(11.11 * var(--u)) no-repeat;
+}
+/* A brass-edged plate, so the pleats never run behind the board name */
+:root[data-look="game-show"] .present-board-label {
+  margin-block: -.22em;  /* the plate's own height; the board stays put */
+  padding: .16em 1.6em;
+  border: max(2px, .25vh) solid var(--look-title-edge);
+  border-radius: .85em;
+  background: var(--look-title-bg);
+}
+
 :root[data-look="celebration"] .present-wrap {
   color-scheme: light;
 
@@ -1641,8 +1701,123 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/celebration-floor.svg") 0 100% / 100% calc(8.4 * var(--u)) no-repeat;
 }
 
-/* Keeps a long board name readable where it reaches the bunting */
-:root[data-look="celebration"] .present-board-label {
+:root[data-look="travel"] .present-wrap {
+  color-scheme: light;
+
+  --color-bg: #f8d79c;
+  --color-surface: #fffaee;
+  --color-border: #eadfc6;
+  --color-border-subtle: #eadfc6;
+  --color-bg-subtle: #f6eed9;
+  --color-text: #123c44;
+  --color-text-secondary: #123c44;
+  --color-text-muted: #5b6c6c;
+  --color-text-faint: #5b6c6c;
+  --color-success-bg: #86cf8f;
+  --color-success-border: #86cf8f;
+  --color-success-text: #0d3a1a;
+  --color-success-strong-text: #14713a;
+  --color-danger: #5c0a1c;
+  --color-danger-bg: #f5a7b0;
+  --color-danger-border: #f5a7b0;
+  --color-warning-bg: #f0a04b;
+  --color-warning-text: #3a1d00;
+  --shadow-card: none;
+
+  --look-title: #123c44;
+  --look-title-bg: #f8d79c;
+  --look-header: #0f6b74;
+  --look-header-text: #ffffff;
+  --look-header-alt: #b9432d;
+  --look-tile: #fffaee;
+  --look-number: #123c44;
+  --look-passed: #d8ccb2;
+  --look-passed-text: #4f4a3d;
+  --look-card: #fffaee;
+  --look-panel-border: 0 solid transparent;
+  --look-panel-shadow: none;
+  --look-rule: #dccfae;
+
+  background: var(--color-bg);
+}
+/* The sun centres behind the sidebar's column; hills run on to the right and
+   the beach to the left, past the edge of any window. */
+:root[data-look="travel"] .look-art {
+  background:
+    url("../img/looks/travel-coast.svg") 100% 100% / auto calc(15.56 * var(--u)) no-repeat,
+    url("../img/looks/travel-monuments.svg") calc(50% - 8.02 * var(--u)) 100% / auto calc(14.81 * var(--u)) no-repeat,
+    url("../img/looks/travel-hills.svg") 0 100% / auto calc(14.81 * var(--u)) no-repeat,
+    url("../img/looks/travel-plane.svg") 100% 0 / auto calc(8.64 * var(--u)) no-repeat,
+    url("../img/looks/travel-clouds.svg") calc(7.41 * var(--u)) calc(1.23 * var(--u)) / auto calc(7.41 * var(--u)) no-repeat,
+    url("../img/looks/travel-sun.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 24.07 * var(--u)) bottom calc(-8.02 * var(--u)) / auto calc(53.09 * var(--u)) no-repeat;
+}
+/* Luggage tags: cut top corners and a punched hole, in two colours */
+:root[data-look="travel"] .cell-header {
+  --tag: min(2.5vh, 1.4vw);
+  --tag-colour: var(--look-header);
+  padding-top: calc(1.1 * var(--tag));
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: radial-gradient(circle at 50% calc(.75 * var(--tag)), var(--color-bg) calc(.3 * var(--tag)), var(--tag-colour) calc(.3 * var(--tag) + .5px));
+  clip-path: polygon(var(--tag) 0, calc(100% - var(--tag)) 0, 100% var(--tag), 100% 100%, 0 100%, 0 var(--tag));
+}
+:root[data-look="travel"] .cell-header:nth-child(even) { --tag-colour: var(--look-header-alt); }
+
+:root[data-look="food"] .present-wrap {
+  color-scheme: light;
+
+  --color-bg: #dcebf0;
+  --color-surface: #fffbf1;
+  --color-border: #eadfca;
+  --color-border-subtle: #eadfca;
+  --color-bg-subtle: #f6eedd;
+  --color-text: #3a2110;
+  --color-text-secondary: #3a2110;
+  --color-text-muted: #6d5a4c;
+  --color-text-faint: #6d5a4c;
+  --color-success-bg: #8fd08a;
+  --color-success-border: #8fd08a;
+  --color-success-text: #123a17;
+  --color-success-strong-text: #1c6f33;
+  --color-danger: #5a0d14;
+  --color-danger-bg: #f59a98;
+  --color-danger-border: #f59a98;
+  --color-warning-bg: #f4b62f;
+  --color-warning-text: #3a2110;
+  --shadow-card: none;
+
+  --look-title: #17394a;
+  --look-title-bg: #dcebf0;
+  --look-header: #f4b62f;
+  --look-header-text: #3a2110;
+  --look-tile: #fffbf1;
+  --look-number: #4a2a1a;
+  --look-passed: #c5cdcb;
+  --look-passed-text: #3f4a4c;
+  --look-card: #fffbf1;
+  --look-panel-border: 0 solid transparent;
+  --look-panel-shadow: none;
+  --look-rule: #dccdb0;
+
+  background: 
+    linear-gradient(90deg, rgba(169,206,219,.38) 50%, rgba(169,206,219,0) 50%) 0 0 / calc(5.93 * var(--u)) 100%,
+    linear-gradient(rgba(169,206,219,.38) 50%, rgba(169,206,219,0) 50%) 0 0 / 100% calc(5.93 * var(--u)),
+    var(--color-bg);
+}
+/* The fruit bowl centres under the sidebar; the right-hand group ends at the
+   stage's right edge. */
+:root[data-look="food"] .look-art {
+  background:
+    url("../img/looks/food-top-left.svg") 0 0 / auto calc(9.88 * var(--u)) no-repeat,
+    url("../img/looks/food-top-right.svg") 100% 0 / auto calc(9.88 * var(--u)) no-repeat,
+    url("../img/looks/food-fruit-bowl.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 15.8 * var(--u)) bottom calc(6.42 * var(--u)) / auto calc(29.63 * var(--u)) no-repeat,
+    url("../img/looks/food-anise.svg") right calc(2.47 * var(--u)) bottom 0 / auto calc(7.9 * var(--u)) no-repeat,
+    url("../img/looks/food-left.svg") 0 100% / auto calc(13.58 * var(--u)) no-repeat,
+    url("../img/looks/food-curry.svg") calc(50% - 5.8 * var(--u)) 100% / auto calc(12.84 * var(--u)) no-repeat,
+    url("../img/looks/food-right.svg") right 18.6vw bottom 0 / auto calc(12.84 * var(--u)) no-repeat;
+}
+
+/* Keeps a long board name readable where it reaches the artwork */
+:root:is([data-look="celebration"], [data-look="travel"], [data-look="food"]) .present-board-label {
   padding: 0 .5em;
   border-radius: var(--radius-pill);
   background: var(--look-title-bg);

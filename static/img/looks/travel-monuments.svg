@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="550" height="120" viewBox="380 690 550 120">
+<g transform="translate(0 87) scale(1 .89)">
+<rect x="414.8" y="768" width="50.4" height="24" fill="#fff3d9" />
+<path d="M392.0 770 Q414.8 765 421.52 757 H458.48 Q465.2 765 488.0 770Z" fill="#d9573f" />
+<rect x="420.2" y="744" width="39.6" height="24" fill="#fff3d9" />
+<path d="M401.0 746 Q420.2 741 425.48 733 H454.52 Q459.8 741 479.0 746Z" fill="#d9573f" />
+<rect x="425.6" y="720" width="28.79" height="24" fill="#fff3d9" />
+<path d="M410.0 722 Q425.6 717 429.44 709 H450.56 Q454.4 717 470.0 722Z" fill="#d9573f" />
+<rect x="438.5" y="694" width="3" height="16" fill="#d9573f" />
+<path d="M528 792 V716 H612 V792 H590 V758 Q570 730 550 758 V792Z" fill="#f0a04b" />
+<rect x="522" y="708" width="96" height="10" fill="#f0a04b" />
+<rect x="534" y="700" width="72" height="8" fill="#f0a04b" />
+<rect x="669" y="746" width="92" height="46" fill="#fff3d9" />
+<path d="M693 746 Q681 722 715 704 Q749 722 737 746Z" fill="#fff3d9" />
+<rect x="713.5" y="694" width="3" height="12" fill="#fff3d9" />
+<path d="M702 792 V768 Q715 750 728 768 V792Z" fill="#0f6b74" />
+<path d="M671 746 Q669 735 679 729 Q689 735 687 746Z" fill="#fff3d9" />
+<path d="M674 792 V776 Q679 768 684 776 V792Z" fill="#0f6b74" />
+<path d="M743 746 Q741 735 751 729 Q761 735 759 746Z" fill="#fff3d9" />
+<path d="M746 792 V776 Q751 768 756 776 V792Z" fill="#0f6b74" />
+<rect x="645" y="718" width="8" height="74" fill="#fff3d9" />
+<circle cx="649.0" cy="716.0" r="6" fill="#fff3d9" opacity="1"/>
+<rect x="777" y="718" width="8" height="74" fill="#fff3d9" />
+<circle cx="781.0" cy="716.0" r="6" fill="#fff3d9" opacity="1"/>
+<rect x="837.0" y="778" width="76" height="13" fill="#d9573f" rx="2"/>
+<rect x="843.0" y="763" width="64" height="13" fill="#d9573f" rx="2"/>
+<rect x="849.0" y="748" width="52" height="13" fill="#d9573f" rx="2"/>
+<rect x="855.0" y="733" width="40" height="13" fill="#d9573f" rx="2"/>
+<rect x="861.0" y="718" width="28" height="13" fill="#d9573f" rx="2"/>
+<rect x="870" y="706" width="10" height="12" fill="#d9573f" rx="4"/>
+<path d="M867 792 V780 Q875 770 883 780 V792Z" fill="#7b2a1f" />
+</g>
+</svg>

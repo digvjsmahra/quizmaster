@@ -2,6 +2,8 @@
 the picker offers has its styles and thumbnail."""
 
 import os
+import re
+from xml.etree import ElementTree
 
 import pytest
 
@@ -111,16 +113,28 @@ def test_every_look_has_styles_and_a_thumbnail(look):
     assert os.path.exists(os.path.join(REPO_ROOT, f"static/img/looks/{look}-thumb.png"))
 
 
+@pytest.mark.parametrize("look", LOOKS)
+def test_every_look_has_its_artwork(look):
+    """A missing or malformed file would silently show as a bare backdrop."""
+    with open(os.path.join(REPO_ROOT, "static/css/styles.css")) as f:
+        css = f.read()
+    rule = css.split(f':root[data-look="{look}"] .look-art {{')[1].split("}")[0]
+    files = re.findall(r'url\("\.\./(img/looks/[^"]+)"\)', rule)
+    assert files and len(files) == rule.count("url(")
+    for name in files:
+        ElementTree.parse(os.path.join(REPO_ROOT, "static", name))
+
+
 def test_looks_share_one_set_of_tokens():
     """A token one look sets and another forgets would fall back to the
     page's light/dark value, so the blocks must name the same ones.
-    --party-* and --look-title-bg are Celebration's own."""
-    import re
+    OWN are extras that only the looks with a rule for them set."""
+    OWN = {"--look-title-bg", "--look-title-edge", "--look-header-alt"}
     with open(os.path.join(REPO_ROOT, "static/css/styles.css")) as f:
         css = f.read()
     tokens = {}
     for look in LOOKS:
         block = re.search(rf':root\[data-look="{look}"\] \.present-wrap \{{(.*?)^\}}', css, re.S | re.M).group(1)
         names = set(re.findall(r"^\s*(--[\w-]+):", block, re.M))
-        tokens[look] = {n for n in names if not n.startswith("--party-") and n != "--look-title-bg"}
+        tokens[look] = {n for n in names if not n.startswith("--party-")} - OWN
     assert all(t == tokens["standard"] for t in tokens.values()), tokens

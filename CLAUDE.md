@@ -56,6 +56,7 @@ static/
   js/present.js   # pure rendering — state:presentation + state:queue, no emits beyond present:join
   js/summary.js   # pure rendering — state:summary only, no emits beyond summary:join;
                   #   includes the hand-rolled SVG chart (no charting library — see SPEC.md §8)
+  sample/starter-quiz-bundle.zip  # the lobby's sample download; built by scripts/generate_sample_bundle.py
   css/styles.css  # light :root + dark [data-theme="dark"] token blocks (colors/radii/shadows/
                   #   chart/buzzer) + all page styles
 site/             # public landing page — static, GitHub Pages (SPEC.md §2, §11); not served by Flask
@@ -65,6 +66,7 @@ site/             # public landing page — static, GitHub Pages (SPEC.md §2, �
   img/            # screenshots (light + dark) and the real Google Meet game photo
   favicon.svg     # two-tone "QM" tile (+ favicon-32.png / apple-touch-icon.png fallbacks);
                   #   the same three files are copied into static/ for the app's pages
+scripts/generate_sample_bundle.py  # regenerates the sample bundle — run by hand after changing it
 .github/workflows/pages.yml  # deploys site/ to Pages on pushes to main that touch it
 requirements.txt
 ```
@@ -119,7 +121,8 @@ pytest
 - Generate IDs server-side; never trust client-supplied IDs.
 - No reconnection identity matching *between devices*. Roster entries are always durable. On the *same* device, a buzz identity now persists across reconnects via a rejoin token (SPEC.md §10) — only a token-less device (first join, a different device, cleared storage) gets a fresh, disposable buzz identity.
 - Player UI is one page — buzzer view contains the queue list and sections inline; no separate route or view for queue position.
-- Responsive layout for phones; no design polish.
+- Responsive layout for phones.
+- **Presentation view sizes are a share of the window.** Anything new under `.present-wrap` is sized `max(<px>, <N>vh)` (`vw` for widths), never fixed pixels and never with an upper cap — fixed sizes are unreadable on a TV (SPEC.md §8, **Sizing**). Restyle a class shared with the control center under `.present-wrap`, so the control center doesn't change.
 - **The landing page's token blocks are a verbatim copy of the app's.** Change a colour in `static/css/styles.css`, then re-copy both blocks into `site/styles.css`; `tests/test_site_tokens.py` fails until you do. Landing-only values go in the separate `--site-*` block below the copy.
 - **No raw colour values outside the two token blocks** at the top of `styles.css` (light `:root`, dark `:root[data-theme="dark"]`) — component CSS and JS reference `var(--…)` only, so every colour has a dark value. A new token needs both. One exception: a presentation look (SPEC.md §8) keeps its raw values in its own `:root[data-look="…"] .present-wrap` token block, which re-values the shared tokens for that view only; a new look is that block plus an entry in `theme.js`'s `LOOKS`. SVG marks set colour via `style="…var()"`, never a presentation attribute (those don't resolve `var()`).
 - **UI copy is sentence case** — capitalise the first word and proper nouns only, for every kind of copy: headings, card labels, buttons, badges, captions, empty states, errors — including error and validation messages the server sends for the UI to display. Not Title Case ("Join room", not "Join Room") and not all-lowercase ("Freeze", not "freeze"). Two exceptions: the player's "BUZZ" button, a display element rather than a label, and the landing page's lowercase "or" divider between joining and hosting, a separator rather than copy. A leading icon or symbol doesn't change this ("⏱ Lobby", "✓ Close question"). An identifier keeps its own case even as the first word — a bundle column or filename stays as the QM typed it ("Row 3: board is required", "quiz.xlsx has no header row"). Card labels are written in sentence case and uppercased by CSS (`.card-label`), so don't type them in caps.

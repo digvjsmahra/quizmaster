@@ -84,6 +84,10 @@
     else el('preview-wrap').before(el('look-options'));
   }
 
+  // The name "Try sample quiz" uploads under. The server sends it back like
+  // any file's name, so every tab, and a reload, knows the sample is loaded.
+  const SAMPLE_NAME = 'Sample quiz';
+
   // Everything on the page that depends on whether a quiz is loaded.
   function updateBoardAreaVisibility() {
     const hasBoard = state.boards && state.boards.length > 0;
@@ -98,6 +102,9 @@
     // board is loaded, Start after. Start stays visible and clickable
     // either way (see its click handler) — only muted.
     el('upload-card').classList.toggle('no-board', !hasBoard);
+    // The sample isn't the QM's own upload, so the help stays under it.
+    el('upload-card').classList.toggle('is-sample',
+      hasBoard && !!state.scoresData && state.scoresData.bundle_name === SAMPLE_NAME);
     el('upload-btn').classList.toggle('is-primary', !hasBoard);
     // Mid-upload the button says "Checking your quiz…"; uploadBundle() puts the
     // right label back when it finishes.
@@ -777,6 +784,8 @@
     el('bundle-input').click();
   });
 
+  el('sample-btn').addEventListener('click', () => uploadBundle(null));
+
   el('bundle-input').addEventListener('change', () => {
     if (el('bundle-input').files.length) uploadBundle(el('bundle-input').files[0]);
   });
@@ -860,23 +869,34 @@
     box.classList.remove('hidden');
   }
 
+  // `file` is null for "Try sample quiz": it fetches the zip behind
+  // "Download sample quiz" and uploads that like any other file.
   async function uploadBundle(file) {
     const fileInput = el('bundle-input');
     const btn = el('upload-btn');
+    const sampleBtn = el('sample-btn');
+    const trying = !file;
+    const shownName = trying ? 'the sample quiz' : file.name;
     const successEl = el('upload-success');
 
     const replacing = state.boards.length > 0;
     state.uploadFailed = false;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Checking your quiz…';
+    sampleBtn.disabled = true;
+    (trying ? sampleBtn : btn).innerHTML =
+      `<span class="spinner" aria-hidden="true"></span>${trying ? 'Loading…' : 'Checking your quiz…'}`;
     el('upload-errors').classList.add('hidden');
     el('upload-warnings').classList.add('hidden');
     successEl.classList.add('hidden');
 
-    const formData = new FormData();
-    formData.append('bundle', file);
-
     try {
+      if (trying) {
+        const sample = await fetch(el('sample-link').href);
+        if (!sample.ok) throw new Error('sample quiz unavailable');
+        file = new File([await sample.blob()], SAMPLE_NAME);
+      }
+      const formData = new FormData();
+      formData.append('bundle', file);
       const res = await fetch(`/host/${JOIN_CODE}/${HOST_TOKEN}/upload`, {
         method: 'POST',
         body: formData,
@@ -897,18 +917,20 @@
         if (state.boards.length > 0) scrollToBoard();
         else state.scrollToBoardPending = true;
       } else {
-        state.uploadFailed = true;
-        renderErrors(body.errors, file.name);
+        state.uploadFailed = !trying;
+        renderErrors(body.errors, shownName);
         renderWarnings(body.warnings);
         // A failed (re-)upload must not disturb an already-loaded board —
         // nothing here touches state.boards/renderBoard().
       }
     } catch {
-      state.uploadFailed = true;
-      renderErrors([{ row: null, message: "Couldn't reach the server. Check your connection and try again." }], file.name);
+      state.uploadFailed = !trying;
+      renderErrors([{ row: null, message: "Couldn't reach the server. Check your connection and try again." }], shownName);
     } finally {
       btn.disabled = false;
       btn.textContent = uploadBtnLabel();
+      sampleBtn.disabled = false;
+      sampleBtn.textContent = 'Try sample quiz';
       fileInput.value = ''; // allow re-selecting the same file to retry
     }
   }

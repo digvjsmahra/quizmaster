@@ -678,9 +678,8 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .upload-card:not(.no-board) > .upload-zone { flex: 1 1 260px; order: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-width: 0; }
 .upload-card:not(.no-board) .quiz-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; flex: 1; min-width: 0; font-size: 13px; }
 .upload-card:not(.no-board) .upload-actions { margin: 0; }
-.upload-card:not(.no-board) .upload-hint,
-.upload-card:not(.no-board) .bundle-format,
-.upload-card:not(.no-board) .upload-first-time { display: none; }
+.upload-card:not(.no-board) .upload-hint { display: none; }
+.upload-card:not(.no-board):not(.is-sample) .bundle-format { display: none; }
 .quiz-summary p { margin: 0; }
 .quiz-summary-name { font-weight: 600; color: var(--color-text); overflow-wrap: anywhere; }
 .quiz-summary-counts { color: var(--color-text-muted); }
@@ -700,9 +699,14 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .upload-card.no-board.is-dragover { box-shadow: var(--shadow-card); }
 .upload-card.no-board.is-dragover .upload-zone { border-color: var(--color-primary); background: var(--color-primary-light); }
 
-/* Sample quiz, secondary, under a "First time?" divider — no board only */
+/* Sample quiz, secondary, under a divider — until the QM's own quiz is in.
+   .before-sample/.after-sample swap the wording once the sample is loaded. */
 .upload-first-time { display: none; }
 .upload-card.no-board .upload-first-time { display: block; margin-bottom: 14px; }
+.upload-card.is-sample .upload-first-time { display: block; margin-top: 4px; }
+.upload-card.is-sample .before-sample,
+.upload-card:not(.is-sample) .after-sample { display: none; }
+.upload-first-time-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .upload-first-time-label {
   display: flex; align-items: center; gap: 10px; margin: 0 0 8px;
   font-size: 12px; font-weight: 600; color: var(--color-text-muted);

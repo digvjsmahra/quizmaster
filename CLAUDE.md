@@ -58,7 +58,7 @@ static/
   js/summary.js   # pure rendering — state:summary only, no emits beyond summary:join;
                   #   includes the hand-rolled SVG chart (no charting library — see SPEC.md §8)
   img/looks/      # per board look: artwork SVGs (used by styles.css) + <id>-thumb.png for the picker
-  sample/starter-quiz-bundle.zip  # the lobby's sample download; built by scripts/generate_sample_bundle.py
+  sample/starter-quiz-bundle.zip  # the lobby's sample quiz ("Try" and "Download"); built by scripts/generate_sample_bundle.py
   css/styles.css  # light :root + dark [data-theme="dark"] token blocks (colors/radii/shadows/
                   #   chart/buzzer) + all page styles
 site/             # public landing page — static, GitHub Pages (SPEC.md §2, §11); not served by Flask

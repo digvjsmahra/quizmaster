@@ -70,7 +70,9 @@
              holding the one filled button, then the sample quiz under
              "First time?". Once a board is loaded it collapses to one
              row — the file's name and size, and Replace quiz — with any
-             errors or warnings under it. A file dropped anywhere on the
+             errors or warnings under it. While that quiz is the sample
+             (.is-sample) the help stays under the row: trying the sample
+             isn't an upload, so the QM still needs it. A file dropped anywhere on the
              card uploads in either shape. -->
         <input type="file" id="bundle-input" accept=".zip" class="hidden">
 
@@ -106,14 +108,18 @@
         </details>
 
         <div class="upload-first-time">
-          <p class="upload-first-time-label">First time?</p>
+          <p class="upload-first-time-label"><span class="before-sample">First time?</span><span class="after-sample">Ready to make your own?</span></p>
           <div class="upload-first-time-row">
-            <p>Download the sample quiz, swap in your own questions, zip it again and upload it here</p>
-            <a href="/static/sample/starter-quiz-bundle.zip" download class="present-link">Download sample quiz</a>
+            <p class="before-sample">See how it works with the sample quiz. To make your own, download it, swap in your questions, zip it again and upload it here.</p>
+            <p class="after-sample">Download the sample quiz, swap in your own questions, zip it again, then choose Replace quiz</p>
+            <div class="upload-first-time-actions">
+              <button type="button" id="sample-btn" class="present-link before-sample">Try sample quiz</button>
+              <a href="/static/sample/starter-quiz-bundle.zip" download id="sample-link" class="present-link">Download sample quiz</a>
+            </div>
           </div>
         </div>
 
-        <!-- No board only, and collapsed: the one-line description and
+        <!-- Until the QM's own quiz is in, and collapsed: the one-line description and
              the sample cover most first uploads. -->
         <details class="bundle-format" id="bundle-format">
           <summary><span>What goes in the zip</span></summary>

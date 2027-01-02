@@ -812,6 +812,47 @@ def test_start_quiz_succeeds_after_upload(room):
     host.disconnect()
 
 
+def test_sample_quiz_loads_like_any_upload_and_can_be_replaced(room):
+    """What "Try sample quiz" does: posts the served zip, named "Sample quiz"."""
+    join_code, game, host_token = room
+    game.load_questions({})
+    sample = app.test_client().get("/static/sample/starter-quiz-bundle.zip").get_data()
+
+    response = _upload(join_code, host_token, sample, "Sample quiz")
+    assert response.status_code == 200
+    assert response.get_json() == {"errors": [], "warnings": []}
+    assert game.bundle_name == "Sample quiz"
+    assert sum(len(qs) for qs in game.questions.values()) == 12
+
+    bad = _make_bundle_bytes([{**_GOOD_ROW, "board": ""}])
+    assert _upload(join_code, host_token, bad, "broken.zip").status_code == 422
+    assert game.bundle_name == "Sample quiz"
+
+    own = _make_bundle_bytes([_GOOD_ROW])
+    assert _upload(join_code, host_token, own, "quiz-night.zip").status_code == 200
+    assert game.bundle_name == "quiz-night.zip"
+    assert sum(len(qs) for qs in game.questions.values()) == 1
+
+
+def test_start_quiz_succeeds_with_the_sample(room):
+    join_code, game, host_token = room
+    game.load_questions({})
+    sample = app.test_client().get("/static/sample/starter-quiz-bundle.zip").get_data()
+    _upload(join_code, host_token, sample, "Sample quiz")
+    host = socketio.test_client(app)
+    host.emit("host:join", {"room_id": join_code})
+    host.emit("host:start_quiz")
+    assert game.phase == "live"
+    host.disconnect()
+
+
+def test_host_page_has_every_upload_control(room):
+    join_code, _, host_token = room
+    page = app.test_client().get(f"/host/{join_code}/{host_token}").get_data(as_text=True)
+    for control in ("Choose quiz .zip", "Try sample quiz", "Download sample quiz", "What goes in the zip"):
+        assert control in page
+
+
 def test_reupload_after_live_returns_409(room):
     join_code, game, host_token = room
     game.start_quiz()

@@ -89,9 +89,10 @@ def test_late_windows_get_the_current_look(room):  # noqa: F811
     assert _looks(_client("present:join", join_code)) == ["celebration"]
     http = app.test_client()
     page = http.get(f"/present/{join_code}/{host_token}").get_data(as_text=True)
-    assert 'data-look="celebration"' in page
+    assert 'id="present-wrap" data-look="celebration"' in page
     page = http.get(f"/host/{join_code}/{host_token}").get_data(as_text=True)
     assert '<option value="celebration" selected>' in page
+    assert 'id="preview-stage" data-look="celebration"' in page
 
 
 def test_replacing_the_quiz_keeps_the_look(room):  # noqa: F811
@@ -108,8 +109,8 @@ def test_replacing_the_quiz_keeps_the_look(room):  # noqa: F811
 def test_every_look_has_styles_and_a_thumbnail(look):
     with open(os.path.join(REPO_ROOT, "static/css/styles.css")) as f:
         css = f.read()
-    assert f':root[data-look="{look}"] .present-wrap {{' in css
-    assert f':root[data-look="{look}"] .look-art {{' in css
+    assert f'.look[data-look="{look}"] {{' in css
+    assert f'.look[data-look="{look}"] .look-art {{' in css
     assert os.path.exists(os.path.join(REPO_ROOT, f"static/img/looks/{look}-thumb.png"))
 
 
@@ -118,7 +119,7 @@ def test_every_look_has_its_artwork(look):
     """A missing or malformed file would silently show as a bare backdrop."""
     with open(os.path.join(REPO_ROOT, "static/css/styles.css")) as f:
         css = f.read()
-    rule = css.split(f':root[data-look="{look}"] .look-art {{')[1].split("}")[0]
+    rule = css.split(f'.look[data-look="{look}"] .look-art {{')[1].split("}")[0]
     files = re.findall(r'url\("\.\./(img/looks/[^"]+)"\)', rule)
     assert files and len(files) == rule.count("url(")
     for name in files:
@@ -134,7 +135,7 @@ def test_looks_share_one_set_of_tokens():
         css = f.read()
     tokens = {}
     for look in LOOKS:
-        block = re.search(rf':root\[data-look="{look}"\] \.present-wrap \{{(.*?)^\}}', css, re.S | re.M).group(1)
+        block = re.search(rf'^\.look\[data-look="{look}"\] \{{(.*?)^\}}', css, re.S | re.M).group(1)
         names = set(re.findall(r"^\s*(--[\w-]+):", block, re.M))
         tokens[look] = {n for n in names if not n.startswith("--party-")} - OWN
     assert all(t == tokens["standard"] for t in tokens.values()), tokens

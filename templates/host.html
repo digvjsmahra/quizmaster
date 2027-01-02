@@ -17,7 +17,6 @@
   <header class="host-header">
     <div>
       <h1><span class="wordmark">Quiz<span>Master</span></span><span class="host-view-label">Host view</span></h1>
-      <div class="subtitle" id="header-subtitle"></div>
     </div>
     <div class="host-header-actions">
       <a href="/present/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="present-link">🖥 Open presentation view →</a>
@@ -31,7 +30,7 @@
       </label>
       <button type="button" class="theme-btn" id="theme-toggle"></button>
       <span id="reconnect-badge" class="phase-badge offline hidden">⚠ Reconnecting…</span>
-      <span id="phase-badge" class="phase-badge lobby">⏱ Lobby</span>
+      <span id="phase-badge" class="phase-badge lobby">Not started</span>
     </div>
   </header>
 
@@ -65,19 +64,19 @@
 
         <!-- Two shapes, one markup (.no-board, toggled by host.js
              updateBoardAreaVisibility). With no board: a dashed zone
-             holding the one filled button, then the sample bundle under
-             "First time?". Once a board is loaded it collapses to a
-             summary row — the file's name and size, and Replace quiz —
-             with any warnings on one collapsed line. A file dropped
-             anywhere on the card uploads in either shape. -->
+             holding the one filled button, then the sample quiz under
+             "First time?". Once a board is loaded it collapses to one
+             row — the file's name and size, and Replace quiz — with any
+             errors or warnings under it. A file dropped anywhere on the
+             card uploads in either shape. -->
         <input type="file" id="bundle-input" accept=".zip" class="hidden">
 
-        <!-- Feedback sits above the button, so a rejected file's errors
-             are the first thing in view. -->
+        <!-- With no board, feedback sits above the button, so a rejected
+             file's errors are the first thing in view. -->
         <div class="upload-alert upload-alert-error hidden" id="upload-errors">
           <p class="upload-alert-title" id="upload-errors-title"></p>
           <ul class="upload-alert-list" id="upload-errors-list"></ul>
-          <p class="upload-alert-sample">Compare with the <a href="/static/sample/starter-quiz-bundle.zip" download>sample bundle</a> to see the expected format</p>
+          <p class="upload-alert-sample">Compare with the <a href="/static/sample/starter-quiz-bundle.zip" download>sample quiz</a> to see the expected format</p>
         </div>
 
         <div class="upload-zone">
@@ -88,11 +87,11 @@
             <p class="quiz-summary-counts" id="quiz-counts"></p>
           </div>
           <div class="upload-actions">
-            <button type="button" id="upload-btn" class="present-link is-primary">📁 Choose quiz .zip</button>
+            <button type="button" id="upload-btn" class="present-link is-primary">Choose quiz .zip</button>
           </div>
           <!-- Fine pointers only when idle (CSS) — a phone can't drag a file -->
           <p class="upload-drag-hint"><span class="when-idle">or drag it here</span><span class="when-over" id="drop-label">Drop to upload</span></p>
-          <p class="upload-hint">A <code>.zip</code> with one <code>.xlsx</code> sheet and an optional <code>media/</code> folder</p>
+          <p class="upload-hint">One <code>.zip</code> with your questions in an <code>.xlsx</code> file, plus a <code>media</code> folder if you use pictures</p>
         </div>
         <p class="status-msg status-msg-success hidden" id="upload-success"></p>
 
@@ -106,17 +105,15 @@
         <div class="upload-first-time">
           <p class="upload-first-time-label">First time?</p>
           <div class="upload-first-time-row">
-            <p>Download the sample bundle, edit the sheet, zip it back up and upload it here</p>
-            <a href="/static/sample/starter-quiz-bundle.zip" download class="present-link">⬇ Download sample bundle</a>
+            <p>Download the sample quiz, swap in your own questions, zip it again and upload it here</p>
+            <a href="/static/sample/starter-quiz-bundle.zip" download class="present-link">Download sample quiz</a>
           </div>
         </div>
 
-        <!-- Collapsed in every state: the one-line description and the
-             sample cover most first uploads. -->
+        <!-- No board only, and collapsed: the one-line description and
+             the sample cover most first uploads. -->
         <details class="bundle-format" id="bundle-format">
           <summary><span>What goes in the zip</span></summary>
-          <!-- Quiz loaded only — with no quiz the sample sits under "First time?" -->
-          <p class="bundle-format-sample"><a href="/static/sample/starter-quiz-bundle.zip" download class="present-link">⬇ Download sample bundle</a></p>
           <ul class="file-tree" aria-hidden="true">
             <li>📦 <code>starter-quiz-bundle.zip</code>
               <ul>
@@ -142,54 +139,86 @@
 
       </div>
 
-      <!-- Holds the board's place until one is uploaded (hidden by CSS
-           once the upload card loses .no-board). -->
-      <div class="card lobby-only board-placeholder">
-        <h2 class="card-heading"><span class="step-num">2</span>Preview</h2>
-        <p>Your board will appear here after you upload.</p>
+      <!-- Step 2: a small copy of the presentation view, in the same markup
+           and styles as present.html, so picking a look shows at once what
+           everyone will see. Holds an example board until a quiz is
+           uploaded (host.js renderPreview). -->
+      <div class="card lobby-only preview-card" id="preview-card">
+        <div class="preview-head">
+          <h2 class="card-heading"><span class="step-num" id="preview-step-num">2</span>Preview</h2>
+          <span class="example-chip" id="example-chip">Example board</span>
+          <div class="preview-nav hidden" id="preview-nav">
+            <button class="btn-nav" data-board-step="-1" disabled>← Prev</button>
+            <button class="btn-nav" data-board-step="1" disabled>Next →</button>
+          </div>
+        </div>
+
+        <!-- Board look: room state, follows state:look (host.js) -->
+        <p class="look-options-title"><strong id="look-options-title">Choose a look</strong> · you can change it during the quiz</p>
+        <div class="look-options" id="look-options" role="group" aria-labelledby="look-options-title">
+          {% for id, label in looks.items() %}
+          <button type="button" class="look-option" data-look="{{ id }}" aria-pressed="{{ 'true' if id == look else 'false' }}">
+            <img src="/static/img/looks/{{ id }}-thumb.png?v={{ asset_version }}" width="384" height="216" alt="">
+            <span>{{ label }}</span>
+          </button>
+          {% endfor %}
+        </div>
+
+        <div class="preview-wrap" id="preview-wrap">
+          <div class="stage-frame">
+            <div class="present-wrap is-preview look" id="preview-stage" data-look="{{ look }}">
+              <div class="look-art" aria-hidden="true"></div>
+              <div class="present-header"><span class="present-board-label" id="preview-board-label"></span></div>
+              <div class="present-layout">
+                <div class="present-stage">
+                  <div class="present-stage-box">
+                    <div class="present-board-slide">
+                      <div class="board-grid-wrap"><div class="board-grid" id="preview-grid"></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="present-sidebar">
+                  <div class="card">
+                    <div class="totals-title">Totals</div>
+                    <table class="totals-table">
+                      <thead><tr><th></th><th>Board</th><th>Total</th></tr></thead>
+                      <tbody id="preview-totals"></tbody>
+                    </table>
+                  </div>
+                  <div class="card">
+                    <div class="queue-header"><span class="queue-title">Buzz queue</span></div>
+                    <div class="queue-empty">No buzzes yet</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question panel: the pre-Start check, then the live reveal
+               flow. host.js applyPhaseVisibility moves it into the live
+               board block on Start; either way it covers only the board. -->
+          <div class="board-modal-overlay hidden" id="board-modal-overlay">
+            <div class="board-modal" id="board-modal" data-look="{{ look }}"></div>
+          </div>
+        </div>
+        <p class="preview-note" id="preview-note"></p>
       </div>
 
-      <!-- Board: shown once a board is uploaded, regardless of phase
-           (pre-Start preview). The modal is positioned against this
-           block, so it covers the board only — not the upload card. -->
-      <div class="board-block hidden" id="board-block">
-
-        <h2 class="card-heading board-heading lobby-only"><span class="step-num is-current">2</span>Preview</h2>
+      <!-- The live board -->
+      <div class="board-block live-only hidden" id="board-block">
 
         <!-- Board navigation -->
         <div class="board-nav">
-          <button id="btn-prev" class="btn-nav" disabled>← Prev</button>
+          <button class="btn-nav" data-board-step="-1" disabled>← Prev</button>
           <span class="board-nav-label" id="board-label">Board 1 of 1</span>
-          <button id="btn-next" class="btn-nav" disabled>Next →</button>
+          <button class="btn-nav" data-board-step="1" disabled>Next →</button>
         </div>
 
-        <p class="board-preview-hint hidden" id="board-preview-hint">👇 Click a tile to preview its question and answer before you start</p>
         <p class="error-msg hidden" id="reveal-error"></p>
 
         <!-- Board grid -->
         <div class="board-grid-wrap">
           <div class="board-grid" id="board-grid"></div>
-        </div>
-
-        <!-- Board look: the header dropdown's choice, with pictures. Both
-             follow state:look (host.js). -->
-        <div class="look-options-block lobby-only">
-          <p class="look-options-title" id="look-options-title">Board look</p>
-          <p class="look-options-hint">How the presentation view will look. You can change it at any time from the top of this page.</p>
-          <div class="look-options" id="look-options" role="group" aria-labelledby="look-options-title">
-            {% for id, label in looks.items() %}
-            <button type="button" class="look-option" data-look="{{ id }}" aria-pressed="{{ 'true' if id == look else 'false' }}">
-              <img src="/static/img/looks/{{ id }}-thumb.png?v={{ asset_version }}" width="384" height="216" alt="">
-              <span>{{ label }}</span>
-            </button>
-            {% endfor %}
-          </div>
-        </div>
-
-        <!-- Board modal: pre-Start peek or the live reveal flow, covers
-             only the board area (sidebar stays usable throughout) -->
-        <div class="board-modal-overlay hidden" id="board-modal-overlay">
-          <div class="board-modal" id="board-modal"></div>
         </div>
 
       </div>
@@ -200,7 +229,7 @@
            then (host.js updateBoardAreaVisibility). -->
       <div class="card lobby-only start-card" id="start-card">
         <h2 class="card-heading"><span class="step-num" id="start-step-num">3</span>Start quiz</h2>
-        <button id="start-btn" class="btn-start is-muted">▷ Start quiz</button>
+        <button id="start-btn" class="btn-start is-muted">Start quiz</button>
         <div class="start-hint" id="start-hint"></div>
         <p class="error-msg hidden" id="start-error"></p>
       </div>
@@ -211,12 +240,12 @@
     <div class="sidebar" id="sidebar">
 
       <div class="card lobby-only">
-        <div class="card-label">Share with players</div>
+        <div class="card-label">Invite players</div>
         <div class="join-url-row">
           <input id="join-url-input" class="join-url-input" type="text" readonly>
-          <button id="copy-btn" class="btn-copy">⎘ Copy</button>
+          <button id="copy-btn" class="btn-copy">Copy</button>
         </div>
-        <div class="join-url-hint">Or share the room code verbally</div>
+        <div class="join-url-hint">Or read out the room code</div>
         <div class="otp-boxes otp-display">
           {% for char in join_code %}
           <div class="otp-display-box">{{ char }}</div>
@@ -224,12 +253,19 @@
         </div>
       </div>
 
+      <div class="card lobby-only share-screen">
+        <div class="card-label">Share your screen</div>
+        <p>Open the presentation view, then share that tab on your call or cast it to a TV.</p>
+        <p><strong>Don't share this page.</strong> It shows the answers.</p>
+        <a href="/present/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="present-link">Open presentation view</a>
+      </div>
+
       <div class="card lobby-only">
         <div class="players-header">
           <div class="card-label" style="margin:0">Players joined</div>
           <span class="players-count" id="lobby-count">0</span>
         </div>
-        <p class="players-empty" id="lobby-empty">No one yet. Share the link or code so everyone's in before you start.</p>
+        <p class="players-empty" id="lobby-empty">No one yet. Share the link or code, then start once everyone's in.</p>
         <div class="players-grid" id="lobby-players"></div>
       </div>
 

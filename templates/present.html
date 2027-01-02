@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="{{ look }}">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/static/css/styles.css?v={{ asset_version }}">
 </head>
 <body>
-<div class="present-wrap">
+<div class="present-wrap look" id="present-wrap" data-look="{{ look }}">
 
   <!-- The look's artwork (styles.css), behind everything else -->
   <div class="look-art" aria-hidden="true"></div>

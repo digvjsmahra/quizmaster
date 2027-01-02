@@ -18,7 +18,7 @@
     liveQuestion: null,  // server-confirmed reveal state (B1's state:live_question), or null
     modalDismissable: false, // true while the pre-Start peek modal is open (backdrop/✕ close it); false for the live reveal modal (Cancel is the only exit)
     scrollToBoardPending: false, // see scrollToBoard()
-    lobbyCount: 0,               // joined players, for the Start hint
+    lobbyPlayers: [],            // joined players, for the Start hint and the preview's totals
     uploadFailed: false,         // last upload was rejected and no board is loaded
   };
 
@@ -46,7 +46,7 @@
   function showLobby() {
     state.phase = 'lobby';
     el('phase-badge').className = 'phase-badge lobby';
-    el('phase-badge').textContent = '⏱ Lobby';
+    el('phase-badge').textContent = 'Not started';
     applyPhaseVisibility();
     updateBoardAreaVisibility();
   }
@@ -54,7 +54,7 @@
   function showLive() {
     state.phase = 'live';
     el('phase-badge').className = 'phase-badge live';
-    el('phase-badge').textContent = '⏺ Live';
+    el('phase-badge').textContent = 'Live';
     applyPhaseVisibility();
     updateBoardAreaVisibility();
   }
@@ -73,15 +73,19 @@
     // The lobby is a narrower page than the live board (styles.css
     // .live-body.lobby); the step rail and start bar are .lobby-only.
     el('view-main').classList.toggle('lobby', !live);
+    // One question panel for both phases, over whichever board is showing.
+    (live ? el('board-block') : el('preview-wrap')).append(el('board-modal-overlay'));
   }
 
-  // The board is visible whenever one has been uploaded, independent of
-  // phase — this is what lets the host preview it before Start.
+  // Everything on the page that depends on whether a quiz is loaded.
   function updateBoardAreaVisibility() {
     const hasBoard = state.boards && state.boards.length > 0;
-    el('board-block').classList.toggle('hidden', !hasBoard);
-    el('board-preview-hint').classList.toggle('hidden', !(hasBoard && state.phase !== 'live'));
-    // "Upload a quiz bundle above before starting" is stale once one is.
+    el('example-chip').classList.toggle('hidden', hasBoard);
+    el('preview-nav').classList.toggle('hidden', !hasBoard);
+    el('preview-note').textContent = hasBoard
+      ? 'Click a tile to check its question and answer. Only you can see them.'
+      : 'This is an example. Upload your quiz to see your own board.';
+    // "Upload a quiz before you start" is stale once one is.
     if (hasBoard) el('start-error').classList.add('hidden');
     // One filled button per state, marking the next step: Upload until a
     // board is loaded, Start after. Start stays visible and clickable
@@ -98,6 +102,7 @@
     // ready once there is something to start.
     el('upload-step-num').textContent = hasBoard ? '✓' : '1';
     el('upload-step-num').className = `step-num ${hasBoard ? 'is-done' : 'is-current'}`;
+    el('preview-step-num').className = `step-num${hasBoard ? ' is-current' : ''}`;
     el('start-step-num').className = `step-num${hasBoard ? ' is-ready' : ''}`;
     // Summary row: the name comes from the server, so it survives a reload.
     el('quiz-name').textContent = (state.scoresData && state.scoresData.bundle_name) || 'Quiz loaded';
@@ -110,7 +115,7 @@
   // A second upload replaces the loaded quiz, so the button says so.
   function uploadBtnLabel() {
     if (state.boards && state.boards.length > 0) return 'Replace quiz';
-    return state.uploadFailed ? 'Choose another .zip' : '📁 Choose quiz .zip';
+    return state.uploadFailed ? 'Choose another .zip' : 'Choose quiz .zip';
   }
 
   // Lobby step rail. Checking the board is optional, so step 2 is never
@@ -142,7 +147,7 @@
   // uploadBundle() scrolls straight away if the board is already showing.
   function scrollToBoard() {
     state.scrollToBoardPending = false;
-    el('board-block').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el('preview-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ----------------------------------------------------------------
@@ -154,20 +159,21 @@
     // it — but dimmed, so the QM can see whose phone has dropped.
     grid.innerHTML = players.map(p => `
       <div class="player-item${p.connected === false ? ' offline' : ''}">
-        <span class="player-item-name"${p.connected === false ? ' title="Offline — still added to the scorecard at Start"' : ''}>${esc(p.name)}</span>
+        <span class="player-item-name"${p.connected === false ? ' title="Offline. Start still adds them to the scorecard."' : ''}>${esc(p.name)}</span>
         <button class="btn-remove-player" data-pid="${p.player_id}" title="Remove ${esc(p.name)}">✕</button>
       </div>
     `).join('');
     grid.querySelectorAll('.btn-remove-player').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (!confirm(`Remove ${btn.title.slice('Remove '.length)} from the lobby?`)) return;
+        if (!confirm(`Remove ${btn.title.slice('Remove '.length)}? They can rejoin with the same link or code.`)) return;
         socket.emit('host:player_remove', { player_id: btn.dataset.pid });
       });
     });
     el('lobby-count').textContent = players.length;
     el('lobby-empty').classList.toggle('hidden', players.length > 0);
-    state.lobbyCount = players.length;
+    state.lobbyPlayers = players;
     updateStartHint();
+    renderPreviewTotals();
   }
 
   // Start snapshots the roster, so say how many it will add and what
@@ -175,23 +181,69 @@
   // Until a board is loaded the hint names that step instead.
   function updateStartHint() {
     const hasBoard = state.boards && state.boards.length > 0;
-    el('start-hint').textContent = hasBoard ? startHintText(state.lobbyCount) : 'Upload a quiz to start';
+    el('start-hint').textContent = hasBoard ? startHintText(state.lobbyPlayers.length) : 'Upload a quiz to start';
   }
   function startHintText(n) {
-    if (n === 0) return 'No players yet — anyone who joins after you start must be added by hand';
-    return `Adds ${n} player${n === 1 ? '' : 's'} to the scorecard — anyone who joins later must be added by hand`;
+    if (n === 0) return 'No one has joined yet. Anyone who joins after you start must be added to the scorecard by hand.';
+    return `${n} player${n === 1 ? '' : 's'} will go on the scorecard. Anyone who joins later must be added by hand.`;
   }
 
   // ----------------------------------------------------------------
   // Board rendering
   // ----------------------------------------------------------------
-  function renderBoard() {
-    if (!state.scoresData || state.boards.length === 0) return;
+  // Shown in the preview until a quiz is uploaded, so looks can be tried
+  // straight away. Its tiles do nothing (.is-example).
+  const EXAMPLE = {
+    label: 'Board 1 of 2 — Around the world',
+    grid: Object.fromEntries(['Capitals', 'Landmarks', 'Rivers and seas', 'Street food', 'Festivals']
+      .map(cat => [cat, { 10: null, 20: null, 30: null, 40: null, 50: null }])),
+    players: ['Meera', 'Arjun', 'Zoya', 'Kabir'].map(name => ({ name })),
+  };
 
+  function renderBoard() {
     const board = state.boards[state.currentBoardIdx];
-    const grid = state.scoresData.grid[board];
+    const grid = state.scoresData && state.scoresData.grid[board];
+
+    if (state.phase !== 'live') renderPreview(board, grid);
     if (!grid) return;
 
+    const label = boardLabel(board);
+    // Locked while a question is live — the host must cancel/close it
+    // before navigating away (keeps the presentation view's board
+    // unambiguous: it's always wherever the live question is).
+    const navLocked = !!state.liveQuestion;
+    document.querySelectorAll('[data-board-step]').forEach(btn => {
+      const target = state.currentBoardIdx + Number(btn.dataset.boardStep);
+      btn.disabled = navLocked || target < 0 || target >= state.boards.length;
+    });
+
+    if (state.phase === 'live') {
+      fillGrid(el('board-grid'), board, grid, '90px');
+      el('board-label').textContent = label;
+      renderTotals(board);
+    }
+  }
+
+  // Same wording as the presentation view's heading (present.js).
+  function boardLabel(board) {
+    return `Board ${state.currentBoardIdx + 1} of ${state.boards.length} — ${board}`;
+  }
+
+  function renderPreview(board, grid) {
+    fillGrid(el('preview-grid'), board, grid || EXAMPLE.grid, '0');
+    el('preview-board-label').textContent = grid ? boardLabel(board) : EXAMPLE.label;
+    el('preview-stage').classList.toggle('is-example', !grid);
+    renderPreviewTotals();
+  }
+
+  // Nobody is on the scorecard before Start, so show who will be.
+  function renderPreviewTotals() {
+    const players = state.boards.length > 0 ? state.lobbyPlayers : EXAMPLE.players;
+    el('preview-totals').innerHTML = players
+      .map(p => `<tr><td>${esc(p.name)}</td><td>0</td><td>0</td></tr>`).join('');
+  }
+
+  function fillGrid(container, board, grid, minColumn) {
     const categories = Object.keys(grid);
 
     // Collect all unique values across categories, sort ascending
@@ -199,9 +251,10 @@
     categories.forEach(cat => Object.keys(grid[cat]).forEach(v => valueSet.add(parseInt(v, 10))));
     const values = Array.from(valueSet).sort((a, b) => a - b);
 
-    const container = el('board-grid');
     container.innerHTML = '';
-    container.style.gridTemplateColumns = `repeat(${categories.length}, minmax(90px, 1fr))`;
+    container.style.gridTemplateColumns = `repeat(${categories.length}, minmax(${minColumn}, 1fr))`;
+    // Tile numbers in the preview are sized by how many rows share the board.
+    container.style.setProperty('--board-rows', values.length || 1);
 
     // Header row
     categories.forEach(cat => {
@@ -238,17 +291,6 @@
       });
     });
 
-    // Board nav
-    el('board-label').textContent = `Board ${state.currentBoardIdx + 1} of ${state.boards.length}`;
-    // Locked while a question is live — the host must cancel/close it
-    // before navigating away (keeps the presentation view's board
-    // unambiguous: it's always wherever the live question is).
-    const navLocked = !!state.liveQuestion;
-    el('btn-prev').disabled = state.currentBoardIdx === 0 || navLocked;
-    el('btn-next').disabled = state.currentBoardIdx === state.boards.length - 1 || navLocked;
-
-    // Update totals for this board
-    renderTotals(board);
   }
 
   // ----------------------------------------------------------------
@@ -330,8 +372,8 @@
 
   // ----------------------------------------------------------------
   // Board modal — shared shell for the pre-Start peek and the live
-  // reveal flow. Covers only .board-area (see its position: relative),
-  // so the sidebar (queue freeze/reset, totals, add-player) stays usable
+  // reveal flow. Covers only the board (see applyPhaseVisibility), so the
+  // look buttons stay usable during a peek, and while live the sidebar (queue freeze/reset, totals, add-player) stays usable
   // throughout.
   // ----------------------------------------------------------------
   function openBoardModal(html) {
@@ -339,18 +381,23 @@
     const overlay = el('board-modal-overlay');
     const opening = overlay.classList.contains('hidden');
     modal.innerHTML = html;
+    modal.classList.toggle('look', state.phase !== 'live');
     overlay.classList.remove('hidden');
     // The modal centres in the board area, which can sit partly below the
     // fold — bring it to the middle of the window. Only on first open: the
     // reveal panel re-renders in place (e.g. on answer reveal) and must not
     // jump the page each time.
-    if (opening) modal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (opening) {
+      modal.scrollTop = 0;
+      modal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return modal;
   }
 
   function closeBoardModal() {
     el('board-modal-overlay').classList.add('hidden');
     el('board-modal').innerHTML = '';
+    state.modalDismissable = false;
   }
 
   // Backdrop click only closes the dismissable (peek) case — the live
@@ -358,6 +405,9 @@
   // confirmation.
   el('board-modal-overlay').addEventListener('click', (e) => {
     if (e.target.id === 'board-modal-overlay' && state.modalDismissable) closeBoardModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.modalDismissable) closeBoardModal();
   });
 
   // Shared question/media/answer content — the piece both callers need.
@@ -379,11 +429,11 @@
 
     state.modalDismissable = true;
     openBoardModal(`
-      <button class="btn-modal-close" id="btn-close-peek">✕</button>
       <div class="panel-header">
         <span class="panel-title">${esc(cat)} · ${val}</span>
       </div>
       ${questionContentHtml(cellData.question, cellData.question_media, cellData.answer, cellData.answer_media)}
+      <div class="panel-foot"><button class="btn-close-question" id="btn-close-peek">Close</button></div>
     `);
     el('btn-close-peek').addEventListener('click', closeBoardModal);
   }
@@ -547,10 +597,6 @@
     document.querySelector('.host-wrap').classList.remove('reconnecting');
     el('reconnect-badge').classList.add('hidden');
 
-    // Header subtitle
-    el('header-subtitle').textContent =
-      `Sharing /play/${data.join_code} · host this page`;
-
     // Set up join URL in lobby
     const joinUrl = `${window.location.origin}/play/${data.join_code}`;
     el('join-url-input').value = joinUrl;
@@ -572,7 +618,7 @@
     // previously this only happened in the live branch, so a reload
     // after uploading but before Start showed an empty board.
     updateBoardAreaVisibility();
-    if (state.boards.length > 0) renderBoard();
+    renderBoard();
     if (state.liveQuestion) showRevealPanel(state.liveQuestion);
   });
 
@@ -618,6 +664,8 @@
 
   socket.on('state:look', ({ look }) => {
     el('look-picker').value = look;
+    el('preview-stage').dataset.look = look;
+    el('board-modal').dataset.look = look;
     el('look-options').querySelectorAll('.look-option').forEach(option => {
       option.setAttribute('aria-pressed', String(option.dataset.look === look));
     });
@@ -651,8 +699,8 @@
     const input = el('join-url-input');
     input.select();
     navigator.clipboard.writeText(input.value).then(() => {
-      el('copy-btn').textContent = '✓ Copied';
-      setTimeout(() => { el('copy-btn').textContent = '⎘ Copy'; }, 1500);
+      el('copy-btn').textContent = 'Copied';
+      setTimeout(() => { el('copy-btn').textContent = 'Copy'; }, 1500);
     }).catch(() => {
       document.execCommand('copy');
     });
@@ -662,8 +710,8 @@
   // browser's summary window.
   window.qbTheme.mountToggle(el('theme-toggle'));
 
-  // Presentation view's look: room state, so both controls only ask, and
-  // show whatever state:look answers.
+  // Board look: room state, so both controls only ask, and the page shows
+  // whatever state:look answers.
   function selectLook(look) { socket.emit('host:look_select', { look }); }
   el('look-picker').addEventListener('change', e => selectLook(e.target.value));
   el('look-options').addEventListener('click', e => {
@@ -677,7 +725,7 @@
   el('start-btn').addEventListener('click', () => {
     if (!state.boards || state.boards.length === 0) {
       const errEl = el('start-error');
-      errEl.textContent = 'Upload a quiz bundle above before starting';
+      errEl.textContent = 'Upload a quiz before you start';
       errEl.classList.remove('hidden');
       return;
     }
@@ -769,9 +817,8 @@
   // so the heading says which of the two situations this is.
   function renderErrors(errors, filename) {
     const box = el('upload-errors');
-    const current = state.scoresData && state.scoresData.bundle_name;
     el('upload-errors-title').textContent = state.boards.length > 0
-      ? `${filename} couldn't be loaded — your current quiz ${current ? current + ' ' : ''}is still loaded`
+      ? `We couldn't load ${filename}. Your current quiz hasn't changed.`
       : `We couldn't load ${filename}`;
     renderAlertList(el('upload-errors-list'), errors, e => (e.row ? `Row ${e.row}: ` : '') + e.message);
     box.classList.remove('hidden');
@@ -822,7 +869,7 @@
       }
     } catch {
       state.uploadFailed = true;
-      renderErrors([{ row: null, message: 'Unable to reach the server. Please try again.' }], file.name);
+      renderErrors([{ row: null, message: "Couldn't reach the server. Check your connection and try again." }], file.name);
     } finally {
       btn.disabled = false;
       btn.textContent = uploadBtnLabel();
@@ -834,22 +881,13 @@
   // the presentation view can follow free browsing when nothing's live.
   // Unreachable while a question is live: the buttons are disabled by
   // renderBoard()'s navLocked check above.
-  el('btn-prev').addEventListener('click', () => {
-    if (state.currentBoardIdx > 0) {
-      state.currentBoardIdx--;
+  document.querySelectorAll('[data-board-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.currentBoardIdx += Number(btn.dataset.boardStep);
       closeBoardModal();
       renderBoard();
       socket.emit('host:board_select', { board_index: state.currentBoardIdx });
-    }
-  });
-
-  el('btn-next').addEventListener('click', () => {
-    if (state.currentBoardIdx < state.boards.length - 1) {
-      state.currentBoardIdx++;
-      closeBoardModal();
-      renderBoard();
-      socket.emit('host:board_select', { board_index: state.currentBoardIdx });
-    }
+    });
   });
 
   // Queue controls

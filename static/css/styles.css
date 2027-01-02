@@ -479,7 +479,6 @@ html.qb-resuming #view-join { display: none; }
 /* "QuizMaster | Host view" — the wordmark, then which of the three pages
    this is (host view, presentation view, summary). */
 .host-view-label { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--color-border); font-weight: 500; color: var(--color-text-muted); }
-.host-header .subtitle { font-size: 12px; color: var(--color-text-faint); margin: 2px 0 0; }
 
 .host-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .present-link {
@@ -507,8 +506,8 @@ html.qb-resuming #view-join { display: none; }
   outline: none; box-shadow: 0 0 0 3px var(--color-primary-focus-ring); border-color: var(--color-primary);
 }
 
-/* Presentation look picker: the header dropdown, and the pictures under
-   the lobby's board preview */
+/* Presentation look picker: the header dropdown, and the pictures over
+   the lobby's preview */
 .look-picker { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-muted); white-space: nowrap; }
 .look-picker select {
   height: 34px; padding: 0 32px 0 12px; font: inherit; font-weight: 600;
@@ -522,17 +521,17 @@ html.qb-resuming #view-join { display: none; }
   border: solid currentColor; border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg); pointer-events: none;
 }
-.look-options-title { margin: 0; font-size: 14px; font-weight: 600; }
-.look-options-hint { margin: 2px 0 10px; font-size: 13px; color: var(--color-text-muted); }
-.look-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.look-options-title { margin: 0 0 6px; font-size: 13px; color: var(--color-text-muted); }
+.look-options-title strong { font-weight: 600; color: var(--color-text); }
+.look-options { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .look-option {
-  padding: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--color-text);
+  padding: 4px 4px 5px; font: inherit; font-size: 12px; font-weight: 600; color: var(--color-text-secondary);
   background: var(--color-surface); border: 2px solid var(--color-border);
-  border-radius: var(--radius-lg); cursor: pointer;
+  border-radius: var(--radius-md); cursor: pointer;
 }
-.look-option img { display: block; width: 100%; height: auto; margin-bottom: 6px; border-radius: var(--radius-sm); }
+.look-option img { display: block; width: 100%; height: auto; margin-bottom: 4px; border-radius: 4px; }
 .look-option:hover { border-color: var(--color-border-input); }
-.look-option[aria-pressed="true"] { border-color: var(--color-primary); }
+.look-option[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); }
 .look-option:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 .phase-badge {
@@ -663,7 +662,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .upload-actions .present-link.is-primary:hover { background: var(--color-primary-hover); }
 
 /* Card heading with a step badge (the rail's .step-num) — the lobby's
-   upload card, board placeholder and board. */
+   step cards. */
 .card-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--color-text); }
 
 /* Upload card, no board yet: a dashed zone around the one filled button.
@@ -679,21 +678,23 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .upload-card.no-board .upload-actions .present-link.is-primary {
   padding: 10px 24px; font-size: 15px; border-radius: var(--radius-md);
 }
-/* Quiz loaded: a summary row — what's loaded on the left, Replace quiz
-   on the right. */
+/* Quiz loaded: one row — what's loaded, then Replace quiz. Errors and
+   warnings take the full width under it. */
 .quiz-summary { display: none; }
-.upload-card:not(.no-board) .upload-zone { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; }
-.upload-card:not(.no-board) .quiz-summary { display: block; flex: 1; min-width: 0; }
+.upload-card:not(.no-board) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 20px; }
+.upload-card:not(.no-board) > * { flex: 1 0 100%; order: 1; margin: 0; }
+.upload-card:not(.no-board) > .card-heading { flex: none; order: 0; }
+.upload-card:not(.no-board) > .upload-zone { flex: 1 1 260px; order: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-width: 0; }
+.upload-card:not(.no-board) .quiz-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; flex: 1; min-width: 0; font-size: 13px; }
 .upload-card:not(.no-board) .upload-actions { margin: 0; }
-.upload-card:not(.no-board) .upload-hint { display: none; }
+.upload-card:not(.no-board) .upload-hint,
+.upload-card:not(.no-board) .bundle-format,
+.upload-card:not(.no-board) .upload-first-time { display: none; }
 .quiz-summary p { margin: 0; }
-.quiz-summary-name { font-size: 15px; font-weight: 600; color: var(--color-text); overflow-wrap: anywhere; }
-.quiz-summary-counts { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+.quiz-summary-name { font-weight: 600; color: var(--color-text); overflow-wrap: anywhere; }
+.quiz-summary-counts { color: var(--color-text-muted); }
 .upload-card:not(.no-board).is-dragover .upload-drag-hint { display: block; flex-basis: 100%; }
 #upload-success { font-size: 13px; margin: 0 0 10px; }
-.bundle-format-sample { margin: 0 0 12px; }
-.bundle-format-sample .present-link { display: inline-flex; align-items: center; line-height: 1.4; }
-.upload-card.no-board .bundle-format-sample { display: none; }
 .upload-card.no-board .upload-hint { margin: 4px 0 0; }
 /* "or drag it here" — fine pointers only; a phone can't drag a file */
 .upload-drag-hint { display: none; margin: 0; font-size: 12px; color: var(--color-text-faint); }
@@ -708,7 +709,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .upload-card.no-board.is-dragover { box-shadow: var(--shadow-card); }
 .upload-card.no-board.is-dragover .upload-zone { border-color: var(--color-primary); background: var(--color-primary-light); }
 
-/* Sample bundle, secondary, under a "First time?" divider — no board only */
+/* Sample quiz, secondary, under a "First time?" divider — no board only */
 .upload-first-time { display: none; }
 .upload-card.no-board .upload-first-time { display: block; margin-bottom: 14px; }
 .upload-first-time-label {
@@ -729,16 +730,18 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
-/* Holds the board's place until one is uploaded */
-.board-placeholder { background: none; box-shadow: none; border: 1.5px dashed var(--color-border); }
-.board-placeholder .card-heading { margin-bottom: 6px; color: var(--color-text-muted); }
-.board-placeholder p { margin: 0; font-size: 13px; color: var(--color-text-faint); }
-.upload-card:not(.no-board) ~ .board-placeholder { display: none; }
-/* Step 3 is a placeholder too until there is a quiz to start */
+/* Step 2: the looks, over a small copy of the presentation view */
+.preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.preview-head .card-heading { margin: 0; }
+.preview-nav { display: flex; gap: 6px; margin-left: auto; }
+.example-chip { padding: 3px 10px; border-radius: var(--radius-pill); background: var(--color-info-bg); color: var(--color-info-text); font-size: 12px; font-weight: 600; }
+.preview-wrap { position: relative; margin-top: 12px; }
+.preview-note { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--color-text-muted); }
+
+/* Step 3 is a placeholder until there is a quiz to start */
 .upload-card.no-board ~ .start-card { background: none; box-shadow: none; border: 1.5px dashed var(--color-border); }
 .upload-card.no-board ~ .start-card .card-heading { color: var(--color-text-muted); }
 .start-card .btn-start { padding: 14px; }
-.board-heading { margin: 4px 0 0 4px; }
 
 .bundle-format { max-width: 65ch; }
 
@@ -890,8 +893,8 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .live-body.lobby { max-width: 1200px; }
 
 .board-area { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-/* Positioning context for .board-modal-overlay — the board only, so a
-   pre-Start peek never covers the upload card above it. */
+/* Positioning context for .board-modal-overlay while live (.preview-wrap
+   before Start) — the board only, so the sidebar stays usable. */
 .board-block { display: flex; flex-direction: column; gap: 12px; position: relative; }
 
 /* Board navigation */
@@ -906,12 +909,6 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 }
 .board-nav-label { font-weight: 600; font-size: 14px; flex: 1; text-align: center; }
 
-.board-preview-hint {
-  text-align: center;
-  font-size: 12px;
-  color: var(--color-text-muted);
-  margin: 0;
-}
 .btn-nav {
   padding: 6px 14px;
   background: var(--color-border-subtle);
@@ -997,8 +994,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   font-style: italic;
 }
 
-/* Board modal — covers only the board area (see .board-area's
-   position: relative), shared by the pre-Start peek and the live reveal
+/* Board modal — covers only the board, shared by the pre-Start peek and the live reveal
    flow. The board is deliberately dimmed/inert behind it — there's no
    longer a border-highlight equivalent to .cell-scoring on the grid
    itself; the modal's own header is the "which tile" indicator. */
@@ -1036,25 +1032,6 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   overflow-y: auto;
   position: relative;
 }
-
-.btn-modal-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: var(--color-border-subtle);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.btn-modal-close:hover { background: var(--color-border); }
 
 .panel-header {
   display: flex;
@@ -1152,6 +1129,20 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 }
 .peek-answer { font-size: 14px; color: var(--color-text-secondary); padding-top: 12px; margin-bottom: 12px; border-top: 1px solid var(--color-border-subtle); white-space: pre-line; }
 
+/* The question panel over the preview wears the look: the presentation
+   view's own question-panel colours. */
+.preview-wrap .board-modal-overlay { min-height: 0; padding: 16px; }
+.board-modal.look { color: var(--color-text); border: var(--look-panel-border); }
+.board-modal.look .peek-answer { border-color: var(--look-rule); font-weight: 600; color: var(--color-success-strong-text); }
+.board-modal.look .peek-answer strong { font-weight: 500; color: var(--color-text-muted); }
+/* Small enough for a question's and an answer's picture to show together */
+.board-modal.look .peek-media { max-height: 120px; }
+/* Pinned to the panel's foot, so a tall picture never pushes the way out
+   below the fold. Spans the panel's 24px padding. */
+.panel-foot { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 12px 24px 24px; background: var(--color-surface); }
+.board-modal.look .btn-close-question { margin: 0; background: var(--look-header); color: var(--look-header-text); border-color: transparent; }
+.board-modal.look .btn-close-question:focus-visible { outline: 3px solid var(--color-text); outline-offset: 2px; }
+
 /* ------------------------------------------------------------------ */
 /* Sidebar                                                              */
 /* ------------------------------------------------------------------ */
@@ -1167,6 +1158,8 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 /* Quiz loaded: sharing is the next thing to do — accent outline, never filled */
 .sidebar.lobby:not(.is-quiet) .btn-copy { background: none; border-color: var(--color-primary); color: var(--color-primary); }
 .sidebar.lobby:not(.is-quiet) .btn-copy:hover { background: var(--color-primary-light); }
+.share-screen p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--color-text-secondary); }
+.share-screen .present-link { display: block; padding: 9px 12px; text-align: center; }
 .players-empty { margin: 0; font-size: 13px; line-height: 1.5; color: var(--color-text-faint); }
 
 /* Queue */
@@ -1258,28 +1251,35 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 /* ------------------------------------------------------------------ */
 /* Presentation view                                                    */
 /* ------------------------------------------------------------------ */
-/* Everything on the presentation view is sized as a share of the window
-   (vh/vw), never in fixed pixels, so it takes the same proportion of a
-   laptop or a TV — a TV usually reports the same pixel size as a laptop,
-   so fixed sizes came out tiny from across a room. Each size is
-   max(<old px>, <N>vh): the old pixel size is only a floor for small
-   windows, and there's no upper cap. Classes shared with the control
-   center (.cell, .card, .totals-*, .queue-*) are overridden under
-   .present-wrap below, so the control center is unaffected. */
+/* Everything on the presentation view is sized as a share of the window,
+   never in fixed pixels, so it takes the same proportion of a laptop or a
+   TV — a TV usually reports the same pixel size as a laptop, so fixed sizes
+   came out tiny from across a room. Each size is max(<floor>, <N>cqh): the
+   floor only matters in small windows, and there's no upper cap.
+
+   cqh/cqw are one percent of the nearest size container. The presentation
+   page has none, so there they mean the window. The host page's preview
+   puts the same markup in a small container (.stage-frame), so one set of
+   rules draws both. Floors are written <N> * var(--px) so the preview can
+   switch them off and stay in proportion.
+
+   Classes shared with the host page (.cell, .card, .totals-*, .queue-*)
+   are overridden under .present-wrap below, so its own are unaffected. */
 .present-wrap {
-  --u: min(1vh, .5625vw);  /* artwork unit — see "Presentation looks" below */
-  --pv-top: max(10px, 2.7vh);
-  --pv-side: max(16px, 4vh);
+  --px: 1px;
+  --u: min(1cqh, .5625cqw);  /* artwork unit — see "Presentation looks" below */
+  --pv-top: max(10 * var(--px), 2.7cqh);
+  --pv-side: max(16 * var(--px), 4cqh);
   --pv-bottom: calc(14.2 * var(--u));  /* the strip the artwork stands in */
-  --pv-gap: max(12px, 2.5vh);
-  --pv-label: max(16px, 3.7vh);
-  --pv-label-gap: max(8px, 2vh);
-  --pv-sidebar: max(220px, 17.5vw);
+  --pv-gap: max(12 * var(--px), 2.5cqh);
+  --pv-label: max(16 * var(--px), 3.7cqh);
+  --pv-label-gap: max(8 * var(--px), 2cqh);
+  --pv-sidebar: max(220 * var(--px), 17.5cqw);
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
+  min-height: 100cqh;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--look-backdrop);
   padding: var(--pv-top) var(--pv-side) var(--pv-bottom);
   display: flex;
   flex-direction: column;
@@ -1298,7 +1298,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   gap: var(--pv-gap);
   align-items: stretch;
   width: 100%;
-  height: calc(100vh - var(--pv-top) - var(--pv-bottom) - 1.25 * var(--pv-label) - var(--pv-label-gap));
+  height: calc(100cqh - var(--pv-top) - var(--pv-bottom) - 1.25 * var(--pv-label) - var(--pv-label-gap));
   margin: 0 auto;
 }
 
@@ -1325,14 +1325,14 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   border-radius: var(--radius-lg);
   border: var(--look-panel-border);
   box-shadow: var(--look-panel-shadow);
-  padding: max(16px, 2.5vh);
+  padding: max(16 * var(--px), 2.5cqh);
   display: flex;
   flex-direction: column;
   overflow: auto;
 }
 /* The board sits straight on the backdrop; only questions and answers get
    the panel. */
-.present-stage-box:has(#present-board-slide:not(.hidden)) {
+.present-stage-box:has(.present-board-slide:not(.hidden)) {
   background: none;
   border: 0;
   box-shadow: none;
@@ -1347,33 +1347,33 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .present-board-slide .board-grid {
   height: 100%;
   min-width: 0;
-  gap: max(8px, 1vh);
+  gap: max(8 * var(--px), 1cqh);
   grid-template-rows: auto;
   grid-auto-rows: 1fr;
 }
 .present-wrap .cell-header {
-  font-size: max(13px, 2.8vh);
+  font-size: max(13 * var(--px), 2.8cqh);
   font-weight: 700;
-  min-height: 10.4vh;
+  min-height: 10.4cqh;
   color: var(--look-header-text);
   background: var(--look-header);
   border-radius: var(--radius-md);
-  padding: max(8px, 1vh) max(10px, 1vh);
+  padding: max(8 * var(--px), 1cqh) max(10 * var(--px), 1cqh);
   line-height: 1.2;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .present-wrap .cell {
-  font-size: max(13px, 2.35vh);
+  font-size: max(13 * var(--px), 2.35cqh);
   font-weight: 600;
-  padding: max(8px, 1vh);
+  padding: max(8 * var(--px), 1cqh);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
 .present-wrap .cell-unplayed {
-  font-size: max(18px, min(5.9vh, 32vh / var(--board-rows, 5)));
+  font-size: max(18 * var(--px), min(5.9cqh, 32cqh / var(--board-rows, 5)));
   line-height: 1;
   font-weight: 700;
   letter-spacing: -.02em;
@@ -1396,26 +1396,26 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   text-align: left;
-  gap: max(16px, 2vh);
+  gap: max(16 * var(--px), 2cqh);
 }
 
 .reviewing-badge {
   position: absolute;
-  top: max(12px, 1.2vh);
-  right: max(12px, 1.2vh);
-  font-size: max(11px, 1.6vh);
+  top: max(12 * var(--px), 1.2cqh);
+  right: max(12 * var(--px), 1.2cqh);
+  font-size: max(11 * var(--px), 1.6cqh);
   font-weight: 600;
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
-  padding: max(4px, 0.4vh) max(10px, 1vh);
+  padding: max(4 * var(--px), 0.4cqh) max(10 * var(--px), 1cqh);
   border-radius: var(--radius-pill);
 }
 
 .present-question-text {
-  /* 4.4vh, not more — a bigger ratio made a short question dominate the
+  /* 4.4cqh, not more — a bigger ratio made a short question dominate the
      stage. No pixel cap: the same share of the window on a laptop or a
      TV. fitSlideText (present.js) shrinks anything that still overflows. */
-  font-size: max(24px, 4.4vh);
+  font-size: max(24 * var(--px), 4.4cqh);
   line-height: 1.4;
   font-weight: 500;
   color: var(--color-text);
@@ -1425,7 +1425,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 
 .present-question-media {
   max-width: 80%;
-  --media-h: calc(.4 * var(--stage-h, 60vh));  /* --stage-h: present.js */
+  --media-h: calc(.4 * var(--stage-h, 60cqh));  /* --stage-h: present.js */
   max-height: var(--media-h);
   display: flex;
   justify-content: center;
@@ -1443,7 +1443,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 }
 
 .present-answer {
-  font-size: max(22px, 4.4vh);
+  font-size: max(22 * var(--px), 4.4cqh);
   line-height: 1.3;
   font-weight: 700;
   color: var(--color-success-strong-text);
@@ -1463,16 +1463,16 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .present-answer::before {
   content: "";
   display: block;
-  border-top: max(2px, .25vh) solid var(--look-rule);
-  margin-bottom: max(16px, 2.6vh);
+  border-top: max(2px, .25cqh) solid var(--look-rule);
+  margin-bottom: max(16 * var(--px), 2.6cqh);
 }
-.present-answer.answer-shown { opacity: 1; max-height: 60vh; }
+.present-answer.answer-shown { opacity: 1; max-height: 60cqh; }
 
 /* Dedicated answer slide — the question and its media do not persist here
    (see present.js's renderAnswerSlide): shown full-stage whenever the
    answer carries its own image, or the answer wouldn't fit inline. */
 .present-answer-slide-text {
-  font-size: max(32px, 7vh);
+  font-size: max(32 * var(--px), 7cqh);
   line-height: 1.15;
   font-weight: 700;
   color: var(--color-success-strong-text);
@@ -1482,7 +1482,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 
 .present-answer-slide-media {
   max-width: 85%;
-  --media-h: calc(.7 * var(--stage-h, 60vh));
+  --media-h: calc(.7 * var(--stage-h, 60cqh));
   max-height: var(--media-h);
   display: flex;
   justify-content: center;
@@ -1506,49 +1506,59 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   gap: var(--pv-gap);
   overflow-y: auto;
   /* Runs on over the artwork strip, so a full roster keeps its queue */
-  height: calc(100% + var(--pv-bottom) - max(8px, 1.5vh));
+  height: calc(100% + var(--pv-bottom) - max(8 * var(--px), 1.5cqh));
 }
-.present-wrap .card { padding: max(12px, 2vh); background: var(--look-card); }
+.present-wrap .card { padding: max(12 * var(--px), 2cqh); background: var(--look-card); }
 .present-wrap .totals-title,
-.present-wrap .queue-title { font-size: max(14px, 2.4vh); }
-.present-wrap .totals-title { margin-bottom: max(10px, 1vh); }
+.present-wrap .queue-title { font-size: max(14 * var(--px), 2.4cqh); }
+.present-wrap .totals-title { margin-bottom: max(10 * var(--px), 1cqh); }
 .present-wrap .totals-table th,
 .present-wrap .queue-gap-label,
-.present-wrap .totals-sort-hint { font-size: max(11px, 1.5vh); }
-.present-wrap .totals-table th { padding-bottom: max(6px, 0.6vh); }
-.present-wrap .totals-table td { font-size: max(13px, 2.2vh); padding: max(5px, 0.6vh) 0; }
+.present-wrap .totals-sort-hint { font-size: max(11 * var(--px), 1.5cqh); }
+.present-wrap .totals-table th { padding-bottom: max(6 * var(--px), 0.6cqh); }
+.present-wrap .totals-table td { font-size: max(13 * var(--px), 2.2cqh); padding: max(5 * var(--px), 0.6cqh) 0; }
 .present-wrap .totals-table th:not(:first-child),
-.present-wrap .totals-table td:not(:first-child) { padding-left: max(8px, 1.2vh); }
-.present-wrap .queue-list li { font-size: max(13px, 2.2vh); padding: max(4px, 0.5vh) 0; gap: max(8px, 1vh); }
-.present-wrap .buzz-delta { font-size: max(12px, 2vh); white-space: nowrap; }
-.present-wrap .queue-empty { font-size: max(13px, 2vh); }
-.present-wrap .queue-locked-badge { font-size: max(11px, 1.5vh); }
+.present-wrap .totals-table td:not(:first-child) { padding-left: max(8 * var(--px), 1.2cqh); }
+.present-wrap .queue-list li { font-size: max(13 * var(--px), 2.2cqh); padding: max(4 * var(--px), 0.5cqh) 0; gap: max(8 * var(--px), 1cqh); }
+.present-wrap .buzz-delta { font-size: max(12 * var(--px), 2cqh); white-space: nowrap; }
+.present-wrap .queue-empty { font-size: max(13 * var(--px), 2cqh); }
+.present-wrap .queue-locked-badge { font-size: max(11 * var(--px), 1.5cqh); }
 
 @media (max-width: 900px) {
-  .present-wrap { --pv-bottom: var(--pv-side); }
-  .look-art { display: none; }
-  .present-layout { flex-direction: column; height: auto; }
-  .present-stage { width: 100%; height: auto; }
-  .present-stage-box { max-height: none; }
-  .present-sidebar { width: 100%; height: auto; }
-  .present-wrap .cell-header { min-height: 0; font-size: max(13px, 2.2vw); }
-  .present-wrap .cell-unplayed { font-size: max(16px, 4vw); }
+  .present-wrap:not(.is-preview) { --pv-bottom: var(--pv-side); }
+  .present-wrap:not(.is-preview) .look-art { display: none; }
+  .present-wrap:not(.is-preview) .present-layout { flex-direction: column; height: auto; }
+  .present-wrap:not(.is-preview) .present-stage { width: 100%; height: auto; }
+  .present-wrap:not(.is-preview) .present-stage-box { max-height: none; }
+  .present-wrap:not(.is-preview) .present-sidebar { width: 100%; height: auto; }
+  .present-wrap:not(.is-preview) .cell-header { min-height: 0; font-size: max(13 * var(--px), 2.2cqw); }
+  .present-wrap:not(.is-preview) .cell-unplayed { font-size: max(16 * var(--px), 4cqw); }
 }
+
+/* The host page's preview: the same view in a small 16:9 frame. The pixel
+   floors are off, so it stays in proportion at any size. */
+.stage-frame { container-type: size; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-lg); }
+.present-wrap.is-preview { --px: 0px; position: absolute; inset: 0; min-height: 0; }
+.is-preview .present-stage-box,
+.is-preview .present-sidebar { overflow: hidden; }
+.is-preview .cell:hover { opacity: 1; box-shadow: inset 0 0 0 .5cqh var(--look-header); }
+.is-preview.is-example .cell { pointer-events: none; }
 
 /* ------------------------------------------------------------------ */
 /* Presentation looks (SPEC.md §8)                                      */
 /* ------------------------------------------------------------------ */
-/* One token block per look, keyed on the <html data-look> that the server
-   stamps and state:look updates. Each block re-values the shared tokens
-   for the presentation view only, and is the only place its raw colours
-   live (its artwork, static/img/looks/, has its own). Every look has one
-   palette whatever the light/dark theme.
+/* One token block per look, for any element with class "look" and that
+   data-look: the presentation view, and on the host page the preview and
+   the question panel over it. Each block re-values the shared tokens for
+   that element only, and is the only place its raw colours live (its
+   artwork, static/img/looks/, has its own). Every look has one palette
+   whatever the light/dark theme.
 
    Artwork is pinned to the window's edges and sized in --u, one percent of
    the height of the largest 16:9 box that fits the window, so a wide or a
    tall window moves the pieces apart or together but never distorts or
    overlaps them. */
-:root[data-look="standard"] .present-wrap {
+.look[data-look="standard"] {
   color-scheme: dark;
 
   --color-bg: #0e1018;
@@ -1579,17 +1589,17 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --look-passed: #3d4250;
   --look-passed-text: #ccd0db;
   --look-card: #191e2d;
-  --look-panel-border: max(2px, .25vh) solid #a5854c;
+  --look-panel-border: max(2px, .25cqh) solid #a5854c;
   --look-panel-shadow: 0 10px 36px rgba(0,0,0,.45);
   --look-rule: #56617f;
 
-  background: radial-gradient(ellipse 90% 90% at 50% 0, rgba(143,166,220,.22), rgba(143,166,220,0)), var(--color-bg);
+  --look-backdrop: radial-gradient(ellipse 90% 90% at 50% 0, rgba(143,166,220,.22), rgba(143,166,220,0)), var(--color-bg);
 }
-:root[data-look="standard"] .look-art {
+.look[data-look="standard"] .look-art {
   background: url("../img/looks/standard-footlights.svg") 50% 100% / auto calc(14 * var(--u)) no-repeat;
 }
 
-:root[data-look="game-show"] .present-wrap {
+.look[data-look="game-show"] {
   color-scheme: dark;
 
   --color-bg: #120d18;
@@ -1622,16 +1632,16 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --look-passed: #4a4355;
   --look-passed-text: #d3ccdb;
   --look-card: #211a2f;
-  --look-panel-border: max(2px, .25vh) solid #a5854c;
+  --look-panel-border: max(2px, .25cqh) solid #a5854c;
   --look-panel-shadow: 0 10px 36px rgba(0,0,0,.45);
   --look-rule: #6e6085;
 
-  background: radial-gradient(ellipse 90% 90% at 50% 0, rgba(255,220,160,.22), rgba(255,220,160,0)), var(--color-bg);
+  --look-backdrop: radial-gradient(ellipse 90% 90% at 50% 0, rgba(255,220,160,.22), rgba(255,220,160,0)), var(--color-bg);
 }
 /* The curtain files are drawn far taller than any window and pinned to the
    floor, so they reach the top without stretching. The valance repeats, with
    the join between two scallops at the window's centre. */
-:root[data-look="game-show"] .look-art {
+.look[data-look="game-show"] .look-art {
   background:
     url("../img/looks/game-show-valance.svg") calc(50% + 7.41 * var(--u)) 0 / auto calc(8.89 * var(--u)) repeat-x,
     url("../img/looks/game-show-curtain-left.svg") 0 100% / auto calc(272.84 * var(--u)) no-repeat,
@@ -1639,15 +1649,15 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/game-show-stage.svg") 50% 100% / auto calc(11.11 * var(--u)) no-repeat;
 }
 /* A brass-edged plate, so the pleats never run behind the board name */
-:root[data-look="game-show"] .present-board-label {
+.look[data-look="game-show"] .present-board-label {
   margin-block: -.22em;  /* the plate's own height; the board stays put */
   padding: .16em 1.6em;
-  border: max(2px, .25vh) solid var(--look-title-edge);
+  border: max(2px, .25cqh) solid var(--look-title-edge);
   border-radius: .85em;
   background: var(--look-title-bg);
 }
 
-:root[data-look="celebration"] .present-wrap {
+.look[data-look="celebration"] {
   color-scheme: light;
 
   --color-bg: #0b3947;
@@ -1688,22 +1698,22 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --party-4: #ffbfcf;
   --party-5: #fff6e4;
 
-  background: radial-gradient(ellipse 100% 100% at 50% 10%, #1f7280, var(--color-bg));
+  --look-backdrop: radial-gradient(ellipse 100% 100% at 50% 10%, #1f7280, var(--color-bg));
 }
 /* Balloons centre under the sidebar; the right-hand popper sits at the
    stage's right edge. */
-:root[data-look="celebration"] .look-art {
+.look[data-look="celebration"] .look-art {
   background:
     url("../img/looks/celebration-bunting-left.svg") 0 0 / auto calc(8.64 * var(--u)) no-repeat,
     url("../img/looks/celebration-bunting-right.svg") 100% 0 / auto calc(8.64 * var(--u)) no-repeat,
     url("../img/looks/celebration-balloons.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 15.8 * var(--u)) bottom 0 / auto calc(38.27 * var(--u)) no-repeat,
     url("../img/looks/celebration-popper-left.svg") 0 100% / auto calc(17.28 * var(--u)) no-repeat,
-    url("../img/looks/celebration-popper-right.svg") right 14.58vw bottom 0 / auto calc(17.28 * var(--u)) no-repeat,
-    url("../img/looks/celebration-gifts.svg") left 30.9vw bottom 0 / auto calc(13.58 * var(--u)) no-repeat,
+    url("../img/looks/celebration-popper-right.svg") right 14.58cqw bottom 0 / auto calc(17.28 * var(--u)) no-repeat,
+    url("../img/looks/celebration-gifts.svg") left 30.9cqw bottom 0 / auto calc(13.58 * var(--u)) no-repeat,
     url("../img/looks/celebration-floor.svg") 0 100% / 100% calc(8.4 * var(--u)) no-repeat;
 }
 
-:root[data-look="travel"] .present-wrap {
+.look[data-look="travel"] {
   color-scheme: light;
 
   --color-bg: #f8d79c;
@@ -1740,11 +1750,11 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --look-panel-shadow: none;
   --look-rule: #dccfae;
 
-  background: var(--color-bg);
+  --look-backdrop: var(--color-bg);
 }
 /* The sun centres behind the sidebar's column; hills run on to the right and
    the beach to the left, past the edge of any window. */
-:root[data-look="travel"] .look-art {
+.look[data-look="travel"] .look-art {
   background:
     url("../img/looks/travel-coast.svg") 100% 100% / auto calc(15.56 * var(--u)) no-repeat,
     url("../img/looks/travel-monuments.svg") calc(50% - 8.02 * var(--u)) 100% / auto calc(14.81 * var(--u)) no-repeat,
@@ -1754,17 +1764,17 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/travel-sun.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 24.07 * var(--u)) bottom calc(-8.02 * var(--u)) / auto calc(53.09 * var(--u)) no-repeat;
 }
 /* Luggage tags: cut top corners and a punched hole, in two colours */
-:root[data-look="travel"] .cell-header {
-  --tag: min(2.5vh, 1.4vw);
+.look[data-look="travel"] .cell-header {
+  --tag: min(2.5cqh, 1.4cqw);
   --tag-colour: var(--look-header);
   padding-top: calc(1.1 * var(--tag));
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   background: radial-gradient(circle at 50% calc(.75 * var(--tag)), var(--color-bg) calc(.3 * var(--tag)), var(--tag-colour) calc(.3 * var(--tag) + .5px));
   clip-path: polygon(var(--tag) 0, calc(100% - var(--tag)) 0, 100% var(--tag), 100% 100%, 0 100%, 0 var(--tag));
 }
-:root[data-look="travel"] .cell-header:nth-child(even) { --tag-colour: var(--look-header-alt); }
+.look[data-look="travel"] .cell-header:nth-child(even) { --tag-colour: var(--look-header-alt); }
 
-:root[data-look="food"] .present-wrap {
+.look[data-look="food"] {
   color-scheme: light;
 
   --color-bg: #dcebf0;
@@ -1800,14 +1810,14 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --look-panel-shadow: none;
   --look-rule: #dccdb0;
 
-  background: 
+  --look-backdrop: 
     linear-gradient(90deg, rgba(169,206,219,.38) 50%, rgba(169,206,219,0) 50%) 0 0 / calc(5.93 * var(--u)) 100%,
     linear-gradient(rgba(169,206,219,.38) 50%, rgba(169,206,219,0) 50%) 0 0 / 100% calc(5.93 * var(--u)),
     var(--color-bg);
 }
 /* The fruit bowl centres under the sidebar; the right-hand group ends at the
    stage's right edge. */
-:root[data-look="food"] .look-art {
+.look[data-look="food"] .look-art {
   background:
     url("../img/looks/food-top-left.svg") 0 0 / auto calc(9.88 * var(--u)) no-repeat,
     url("../img/looks/food-top-right.svg") 100% 0 / auto calc(9.88 * var(--u)) no-repeat,
@@ -1815,10 +1825,10 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/food-anise.svg") right calc(2.47 * var(--u)) bottom 0 / auto calc(7.9 * var(--u)) no-repeat,
     url("../img/looks/food-left.svg") 0 100% / auto calc(13.58 * var(--u)) no-repeat,
     url("../img/looks/food-curry.svg") calc(50% - 5.8 * var(--u)) 100% / auto calc(12.84 * var(--u)) no-repeat,
-    url("../img/looks/food-right.svg") right 18.6vw bottom 0 / auto calc(12.84 * var(--u)) no-repeat;
+    url("../img/looks/food-right.svg") right 18.6cqw bottom 0 / auto calc(12.84 * var(--u)) no-repeat;
 }
 
-:root[data-look="halloween"] .present-wrap {
+.look[data-look="halloween"] {
   color-scheme: dark;
 
   --color-bg: #1c1029;
@@ -1850,15 +1860,15 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --look-passed: #5d5266;
   --look-passed-text: #ded5e4;
   --look-card: #2b1a3c;
-  --look-panel-border: max(2px, .25vh) solid #b8682e;
+  --look-panel-border: max(2px, .25cqh) solid #b8682e;
   --look-panel-shadow: 0 10px 36px rgba(0,0,0,.45);
   --look-rule: #8467a0;
 
-  background: linear-gradient(var(--color-bg), #3b1f4e 60%, #9a4630);
+  --look-backdrop: linear-gradient(var(--color-bg), #3b1f4e 60%, #9a4630);
 }
 /* The moon sits under the sidebar. House, gravestones and their pumpkins keep
    to the middle; the fence and the cat's pumpkins keep to the sides. */
-:root[data-look="halloween"] .look-art {
+.look[data-look="halloween"] .look-art {
   background:
     url("../img/looks/halloween-pumpkin-left.svg") calc(55.56 * var(--u)) 100% / auto calc(14.81 * var(--u)) no-repeat,
     url("../img/looks/halloween-pumpkins-middle.svg") calc(50% + 26.54 * var(--u)) 100% / auto calc(17.28 * var(--u)) no-repeat,
@@ -1873,7 +1883,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/halloween-top-right.svg") 100% 0 / auto calc(10.62 * var(--u)) no-repeat;
 }
 
-:root[data-look="diwali"] .present-wrap {
+.look[data-look="diwali"] {
   color-scheme: light;
 
   --color-bg: #46305c;
@@ -1912,9 +1922,9 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   --party-2: #d9527a;
   --party-3: #96508f;
 
-  background: linear-gradient(var(--color-bg), #8a5272 60%, #d99a86);
+  --look-backdrop: linear-gradient(var(--color-bg), #8a5272 60%, #d99a86);
 }
-:root[data-look="diwali"] .look-art {
+.look[data-look="diwali"] .look-art {
   background:
     url("../img/looks/diwali-diyas.svg") 50% 100% / auto calc(14.81 * var(--u)) no-repeat,
     url("../img/looks/diwali-rangoli-left.svg") 0 100% / auto calc(16.67 * var(--u)) no-repeat,
@@ -1925,7 +1935,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 }
 
 /* Keeps a long board name readable where it reaches the artwork */
-:root:is([data-look="celebration"], [data-look="travel"], [data-look="food"], [data-look="halloween"], [data-look="diwali"]) .present-board-label {
+.look:is([data-look="celebration"], [data-look="travel"], [data-look="food"], [data-look="halloween"], [data-look="diwali"]) .present-board-label {
   padding: 0 .5em;
   border-radius: var(--radius-pill);
   background: var(--look-title-bg);
@@ -1958,7 +1968,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   .live-body.lobby .board-area { display: contents; }
   .live-body.lobby .upload-card { order: 1; }
   .live-body.lobby .sidebar { order: 2; }
-  .live-body.lobby .board-block, .live-body.lobby .board-placeholder { order: 3; }
+  .live-body.lobby .preview-card { order: 3; }
   .live-body.lobby .start-card { order: 4; }
 
   /* Add player — wrap button below input if it doesn't fit */
@@ -1988,6 +1998,12 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   .lobby-strip { padding: 10px 10px 0; }
   .step:not(.is-current) .step-label { display: none; }
   .step:not(:last-child)::after { margin: 0 8px; }
+
+  /* Looks — one swipeable row; the question panel needs more height than
+     the small board gives it */
+  .look-options { display: flex; overflow-x: auto; }
+  .look-option { flex: 0 0 112px; }
+  .preview-wrap:has(.board-modal-overlay:not(.hidden)) { min-height: 340px; }
 
   /* Board cells — smaller, still scrollable */
   .cell { min-width: 64px; min-height: 40px; font-size: 11px; padding: 8px 4px; }

@@ -310,7 +310,7 @@
   // Few, large pieces in both: this is usually watched over a video call,
   // where fine moving detail turns to blocks.
   function celebrate() {
-    const burst = { celebration: confetti, diwali: fireworks }[document.documentElement.dataset.look];
+    const burst = { celebration: confetti, diwali: fireworks }[el('present-wrap').dataset.look];
     if (!burst || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const layer = document.createElement('div');
     layer.className = 'party-burst';
@@ -388,7 +388,7 @@
   });
 
   socket.on('state:look', ({ look }) => {
-    document.documentElement.dataset.look = look;
+    el('present-wrap').dataset.look = look;
     queueRefit();
   });
 

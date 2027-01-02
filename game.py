@@ -162,7 +162,7 @@ class Game:
         if self.phase == "live":
             return self.roster
         if not self.questions:
-            raise ValueError("Cannot start: no quiz content uploaded")
+            raise ValueError("Upload a quiz before you start")
         self.phase = "live"
         self.roster = sorted(
             [pid for pid, p in self.players.items() if not p.virtual],

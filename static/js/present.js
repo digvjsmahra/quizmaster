@@ -86,7 +86,7 @@
             .join('<br>');
         } else {
           cell.classList.add('cell-passed');
-          cell.textContent = '~Passed~';
+          cell.textContent = 'Passed';
         }
         container.appendChild(cell);
       });

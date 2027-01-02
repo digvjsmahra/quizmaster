@@ -19,20 +19,23 @@
       <h1><span class="wordmark">Quiz<span>Master</span></span><span class="host-view-label">Host view</span></h1>
     </div>
     <div class="host-header-actions">
-      <a href="/present/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="present-link">🖥 Open presentation view →</a>
-      <a href="/summary/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="present-link">📊 Open summary →</a>
-      <label class="look-picker">Board look
-        <select id="look-picker" autocomplete="off">
-          {% for id, label in looks.items() %}
-          <option value="{{ id }}"{% if id == look %} selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </label>
+      <a href="/present/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="quiet-link">Open presentation view</a>
+      <a href="/summary/{{ join_code }}/{{ host_token }}" target="_blank" rel="noopener" class="quiet-link">Open summary</a>
       <button type="button" class="theme-btn" id="theme-toggle"></button>
       <span id="reconnect-badge" class="phase-badge offline hidden">⚠ Reconnecting…</span>
       <span id="phase-badge" class="phase-badge lobby">Not started</span>
     </div>
   </header>
+
+  <div class="host-main">
+
+  <!-- While live the room's look fills the page below the header. Only the
+       backdrop and artwork; the board, sidebar and question panel wear the
+       look themselves. Every element with data-look follows state:look
+       (host.js). -->
+  <div class="stage-frame live-backdrop live-only hidden" aria-hidden="true">
+    <div class="look" data-look="{{ look }}"><div class="look-art"></div></div>
+  </div>
 
   <!-- ============================================================ -->
   <!-- One two-column layout for both phases (see host.js            -->
@@ -153,7 +156,8 @@
           </div>
         </div>
 
-        <!-- Board look: room state, follows state:look (host.js) -->
+        <!-- Board look: room state, follows state:look. On Start host.js
+             moves the row of looks into the live board's "Change look" menu. -->
         <p class="look-options-title"><strong id="look-options-title">Choose a look</strong> · you can change it during the quiz</p>
         <div class="look-options" id="look-options" role="group" aria-labelledby="look-options-title">
           {% for id, label in looks.items() %}
@@ -198,7 +202,7 @@
                flow. host.js applyPhaseVisibility moves it into the live
                board block on Start; either way it covers only the board. -->
           <div class="board-modal-overlay hidden" id="board-modal-overlay">
-            <div class="board-modal" id="board-modal" data-look="{{ look }}"></div>
+            <div class="board-modal look" id="board-modal" data-look="{{ look }}"></div>
           </div>
         </div>
         <p class="preview-note" id="preview-note"></p>
@@ -207,18 +211,31 @@
       <!-- The live board -->
       <div class="board-block live-only hidden" id="board-block">
 
-        <!-- Board navigation -->
-        <div class="board-nav">
-          <button class="btn-nav" data-board-step="-1" disabled>← Prev</button>
-          <span class="board-nav-label" id="board-label">Board 1 of 1</span>
-          <button class="btn-nav" data-board-step="1" disabled>Next →</button>
+        <div class="live-nav">
+          <div class="board-nav look" data-look="{{ look }}">
+            <div class="board-nav-steps">
+              <button class="btn-nav" data-board-step="-1" disabled>← Prev</button>
+              <span class="present-board-label" id="board-label"></span>
+              <button class="btn-nav" data-board-step="1" disabled>Next →</button>
+            </div>
+            <button type="button" class="btn-nav" id="look-btn" aria-expanded="false" aria-controls="look-menu">Change look</button>
+          </div>
+          <!-- Holds the row of looks while live (host.js applyPhaseVisibility) -->
+          <div class="look-menu hidden" id="look-menu"></div>
         </div>
 
-        <p class="error-msg hidden" id="reveal-error"></p>
+        <p class="reveal-error hidden" id="reveal-error" role="alert"></p>
 
-        <!-- Board grid -->
-        <div class="board-grid-wrap">
-          <div class="board-grid" id="board-grid"></div>
+        <!-- The board in the presentation view's own styles. The question
+             panel moves in here on Start and covers only the board. -->
+        <div class="live-board-wrap" id="live-board-wrap">
+          <div class="stage-frame live-board">
+            <div class="present-wrap is-live look" data-look="{{ look }}">
+              <div class="present-board-slide">
+                <div class="board-grid-wrap"><div class="board-grid" id="board-grid"></div></div>
+              </div>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -237,7 +254,7 @@
     </div>
 
     <!-- Sidebar: who's in the room (lobby) → queue/totals (live) -->
-    <div class="sidebar" id="sidebar">
+    <div class="sidebar" id="sidebar" data-look="{{ look }}">
 
       <div class="card lobby-only">
         <div class="card-label">Invite players</div>
@@ -275,12 +292,12 @@
           <span class="queue-title">Buzz queue</span>
           <span class="queue-gap-label">Gap from first</span>
         </div>
-        <div id="queue-locked-badge" class="queue-locked-badge hidden">🔒 Frozen</div>
+        <div id="queue-locked-badge" class="queue-locked-badge hidden">🔒 Buzzing stopped. Clear the queue to reopen.</div>
         <ol class="queue-list" id="queue-list"></ol>
         <div class="queue-empty hidden" id="queue-empty">No buzzes yet</div>
         <div class="queue-actions">
-          <button class="btn-queue" id="btn-freeze">Freeze</button>
-          <button class="btn-queue" id="btn-reset">Reset</button>
+          <button class="btn-queue" id="btn-freeze">Stop buzzing</button>
+          <button class="btn-queue" id="btn-reset">Clear queue</button>
         </div>
       </div>
 
@@ -300,11 +317,11 @@
         <div class="totals-sort-hint">Sorted by board score</div>
       </div>
 
-      <!-- Add player -->
+      <!-- Add to scorecard -->
       <div class="card live-only">
-        <div class="card-label">Add a player</div>
+        <div class="card-label">Add to scorecard</div>
         <div class="add-player-form">
-          <input id="add-player-input" class="add-player-input" type="text" placeholder="Add a player…" maxlength="30">
+          <input id="add-player-input" class="add-player-input" type="text" placeholder="Player name" aria-label="Player name" maxlength="30">
           <button id="btn-add-player" class="btn-add-player">+ Add</button>
         </div>
       </div>
@@ -312,6 +329,7 @@
     </div>
   </div>
 
+  </div>
 </div>
 <script src="/static/js/socket.io.min.js?v={{ asset_version }}"></script>
 <script>

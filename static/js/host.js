@@ -45,6 +45,7 @@
   // ----------------------------------------------------------------
   function showLobby() {
     state.phase = 'lobby';
+    toggleLookMenu(false);
     el('phase-badge').className = 'phase-badge lobby';
     el('phase-badge').textContent = 'Not started';
     applyPhaseVisibility();
@@ -73,8 +74,14 @@
     // The lobby is a narrower page than the live board (styles.css
     // .live-body.lobby); the step rail and start bar are .lobby-only.
     el('view-main').classList.toggle('lobby', !live);
-    // One question panel for both phases, over whichever board is showing.
-    (live ? el('board-block') : el('preview-wrap')).append(el('board-modal-overlay'));
+    // The live page wears the look; the lobby around the preview is neutral.
+    el('sidebar').classList.toggle('look', live);
+    // One question panel and one row of looks for both phases: the panel
+    // goes over whichever board is showing, the looks above the preview or
+    // into the "Change look" menu.
+    (live ? el('live-board-wrap') : el('preview-wrap')).append(el('board-modal-overlay'));
+    if (live) el('look-menu').append(el('look-options'));
+    else el('preview-wrap').before(el('look-options'));
   }
 
   // Everything on the page that depends on whether a quiz is loaded.
@@ -218,7 +225,7 @@
     });
 
     if (state.phase === 'live') {
-      fillGrid(el('board-grid'), board, grid, '90px');
+      fillGrid(el('board-grid'), board, grid);
       el('board-label').textContent = label;
       renderTotals(board);
     }
@@ -230,7 +237,7 @@
   }
 
   function renderPreview(board, grid) {
-    fillGrid(el('preview-grid'), board, grid || EXAMPLE.grid, '0');
+    fillGrid(el('preview-grid'), board, grid || EXAMPLE.grid);
     el('preview-board-label').textContent = grid ? boardLabel(board) : EXAMPLE.label;
     el('preview-stage').classList.toggle('is-example', !grid);
     renderPreviewTotals();
@@ -243,7 +250,7 @@
       .map(p => `<tr><td>${esc(p.name)}</td><td>0</td><td>0</td></tr>`).join('');
   }
 
-  function fillGrid(container, board, grid, minColumn) {
+  function fillGrid(container, board, grid) {
     const categories = Object.keys(grid);
 
     // Collect all unique values across categories, sort ascending
@@ -252,8 +259,8 @@
     const values = Array.from(valueSet).sort((a, b) => a - b);
 
     container.innerHTML = '';
-    container.style.gridTemplateColumns = `repeat(${categories.length}, minmax(${minColumn}, 1fr))`;
-    // Tile numbers in the preview are sized by how many rows share the board.
+    container.style.gridTemplateColumns = `repeat(${categories.length}, minmax(var(--min-col, 0px), 1fr))`;
+    // Tile numbers are sized by how many rows share the board.
     container.style.setProperty('--board-rows', values.length || 1);
 
     // Header row
@@ -283,7 +290,7 @@
             .join('<br>');
         } else {
           cell.classList.add('cell-passed');
-          cell.textContent = '~Passed~';
+          cell.textContent = 'Passed';
         }
 
         cell.addEventListener('click', () => onCellClick(qid, board, cat, val));
@@ -313,14 +320,20 @@
     tbody.querySelectorAll('.btn-remove-player').forEach(btn => {
       btn.addEventListener('click', () => {
         const row = rows.find(r => r.player_id === btn.dataset.pid);
-        const hasScore = row.cumulative !== 0 || row.board_total !== 0;
-        const msg = hasScore
-          ? `${row.name} has recorded scores (${fmt(row.cumulative)} total). Removing them permanently deletes those scores. Continue?`
-          : `Remove ${row.name} from the roster?`;
+        const msg = hasScores(row.player_id)
+          ? `Remove ${row.name} and delete their scores? This can't be undone.`
+          : `Remove ${row.name} from the scorecard?`;
         if (!confirm(msg)) return;
         socket.emit('host:roster_remove', { player_id: btn.dataset.pid });
       });
     });
+  }
+
+  // Any entry on any board, not a non-zero total: +10 and -10 add up to 0.
+  function hasScores(pid) {
+    return Object.values(state.scoresData.grid).some(cats =>
+      Object.values(cats).some(cells =>
+        Object.values(cells).some(c => (c.entries || []).some(e => e.player_id === pid))));
   }
 
   // ----------------------------------------------------------------
@@ -373,15 +386,13 @@
   // ----------------------------------------------------------------
   // Board modal — shared shell for the pre-Start peek and the live
   // reveal flow. Covers only the board (see applyPhaseVisibility), so the
-  // look buttons stay usable during a peek, and while live the sidebar (queue freeze/reset, totals, add-player) stays usable
-  // throughout.
+  // looks stay usable throughout, and while live the sidebar does too.
   // ----------------------------------------------------------------
   function openBoardModal(html) {
     const modal = el('board-modal');
     const overlay = el('board-modal-overlay');
     const opening = overlay.classList.contains('hidden');
     modal.innerHTML = html;
-    modal.classList.toggle('look', state.phase !== 'live');
     overlay.classList.remove('hidden');
     // The modal centres in the board area, which can sit partly below the
     // fold — bring it to the middle of the window. Only on first open: the
@@ -411,13 +422,13 @@
   });
 
   // Shared question/media/answer content — the piece both callers need.
-  function questionContentHtml(question, questionMedia, answer, answerMedia) {
+  function questionContentHtml(question, questionMedia, answer, answerMedia, answerLabel = 'Answer:') {
     const mediaHtml = mediaImagesHtml(questionMedia, 'peek-media');
     const answerMediaHtml = mediaImagesHtml(answerMedia, 'peek-media');
     return `
       <div class="peek-question">${esc(question || '')}</div>
       ${mediaHtml ? `<div class="peek-media-row">${mediaHtml}</div>` : ''}
-      <div class="peek-answer"><strong>Answer:</strong> ${esc(answer || '')}</div>
+      <div class="peek-answer"><strong>${answerLabel}</strong> ${esc(answer || '')}</div>
       ${answerMediaHtml ? `<div class="peek-media-row">${answerMediaHtml}</div>` : ''}
     `;
   }
@@ -443,11 +454,9 @@
   // from the moment of reveal, scoring rows once answer_shown
   // ----------------------------------------------------------------
   function showRevealPanel(live) {
-    const revealBtnHtml = live.status === 'revealed'
-      ? `<button class="btn-close-question" id="btn-reveal-answer">👁 Reveal answer</button>`
-      : '';
-
+    const beforeReveal = live.status === 'revealed';
     let scoringHtml = '';
+    let actionHtml = '<button class="btn-close-question" id="btn-reveal-answer">Reveal answer to players</button>';
     if (live.status === 'answer_shown') {
       const roster = (state.scoresData && state.scoresData.roster) || [];
       const existing = {};
@@ -469,10 +478,10 @@
           </div>
         `;
       }).join('');
-      scoringHtml = `
-        <div class="panel-players" id="panel-players">${rows}</div>
-        <button class="btn-close-question" id="btn-close-question">✓ Close question</button>
-        <div class="panel-hint">Nothing saves until you close · blank rows are skipped</div>
+      scoringHtml = `<div class="panel-players" id="panel-players">${rows}</div>`;
+      actionHtml = `
+        <button class="btn-close-question" id="btn-close-question">Save scores and close</button>
+        <div class="panel-hint">Leave a player blank if they didn't score</div>
       `;
     }
 
@@ -482,13 +491,16 @@
         <span class="panel-title">${esc(live.category)} · ${live.value}</span>
         ${live.reviewing ? '<span class="panel-default">Reviewing</span>' : ''}
       </div>
-      ${questionContentHtml(live.question, live.question_media, live.answer, live.answer_media)}
-      ${revealBtnHtml}
+      ${questionContentHtml(live.question, live.question_media, live.answer, live.answer_media,
+    beforeReveal ? 'Answer, only you can see it:' : 'Answer:')}
       ${scoringHtml}
-      <button class="btn-cancel-reveal" id="btn-cancel-reveal">✕ Cancel</button>
+      <div class="panel-foot">
+        ${actionHtml}
+        <button class="btn-cancel-reveal" id="btn-cancel-reveal">Cancel question</button>
+      </div>
     `);
 
-    if (live.status === 'revealed') {
+    if (beforeReveal) {
       el('btn-reveal-answer').addEventListener('click', () => socket.emit('host:answer_reveal'));
     }
 
@@ -505,7 +517,7 @@
   }
 
   function confirmCancelReveal() {
-    if (!confirm('Cancel this reveal? Any entered scores will be lost.')) return;
+    if (!confirm("Cancel this question? Scores you've typed won't be saved.")) return;
     socket.emit('host:question_cancel');
   }
 
@@ -663,9 +675,7 @@
   });
 
   socket.on('state:look', ({ look }) => {
-    el('look-picker').value = look;
-    el('preview-stage').dataset.look = look;
-    el('board-modal').dataset.look = look;
+    document.querySelectorAll('[data-look]:not(.look-option)').forEach(n => { n.dataset.look = look; });
     el('look-options').querySelectorAll('.look-option').forEach(option => {
       option.setAttribute('aria-pressed', String(option.dataset.look === look));
     });
@@ -710,13 +720,34 @@
   // browser's summary window.
   window.qbTheme.mountToggle(el('theme-toggle'));
 
-  // Board look: room state, so both controls only ask, and the page shows
-  // whatever state:look answers.
-  function selectLook(look) { socket.emit('host:look_select', { look }); }
-  el('look-picker').addEventListener('change', e => selectLook(e.target.value));
+  // Board look: room state, so this only asks, and the page shows whatever
+  // state:look answers. Picking one from the live menu closes it.
   el('look-options').addEventListener('click', e => {
     const option = e.target.closest('.look-option');
-    if (option) selectLook(option.dataset.look);
+    if (!option) return;
+    socket.emit('host:look_select', { look: option.dataset.look });
+    if (lookMenuOpen()) { toggleLookMenu(false); el('look-btn').focus(); }
+  });
+
+  function lookMenuOpen() { return !el('look-menu').classList.contains('hidden'); }
+  function toggleLookMenu(open) {
+    el('look-menu').classList.toggle('hidden', !open);
+    el('look-btn').setAttribute('aria-expanded', String(open));
+  }
+  el('look-btn').addEventListener('click', () => toggleLookMenu(!lookMenuOpen()));
+  // A click outside only closes the menu. Caught on its way down and
+  // stopped, so it can't also open the tile underneath, which would show
+  // that question to everyone.
+  document.addEventListener('click', e => {
+    if (!lookMenuOpen() || e.target.closest('#look-menu, #look-btn')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleLookMenu(false);
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !lookMenuOpen()) return;
+    toggleLookMenu(false);
+    el('look-btn').focus();
   });
 
   // Start quiz. Always clickable (never a silently-disabled dead end,

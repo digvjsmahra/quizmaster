@@ -462,7 +462,9 @@ html.qb-resuming #view-join { display: none; }
 /* ------------------------------------------------------------------ */
 /* Host page — shared                                                   */
 /* ------------------------------------------------------------------ */
-.host-wrap { min-height: 100vh; background: var(--color-bg); }
+.host-wrap { min-height: 100vh; display: flex; flex-direction: column; background: var(--color-bg); }
+/* Everything below the header. Fills the window, so the live look does too. */
+.host-main { flex: 1; position: relative; isolation: isolate; }
 
 .host-header {
   display: flex;
@@ -493,6 +495,10 @@ html.qb-resuming #view-join { display: none; }
 }
 .present-link:hover { background: var(--color-primary-light); }
 
+/* The header's links: secondary, so plain text */
+.quiet-link { padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; border-radius: var(--radius-sm); }
+.quiet-link:hover { background: var(--color-bg-subtle); }
+
 /* Theme toggle — one icon button, sun (light) or moon (dark) */
 .theme-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -506,21 +512,7 @@ html.qb-resuming #view-join { display: none; }
   outline: none; box-shadow: 0 0 0 3px var(--color-primary-focus-ring); border-color: var(--color-primary);
 }
 
-/* Presentation look picker: the header dropdown, and the pictures over
-   the lobby's preview */
-.look-picker { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-muted); white-space: nowrap; }
-.look-picker select {
-  height: 34px; padding: 0 32px 0 12px; font: inherit; font-weight: 600;
-  border: 1.5px solid var(--color-border-input); border-radius: var(--radius-sm);
-  appearance: none; cursor: pointer;
-}
-/* Own chevron: the browser's sits hard against the border whatever the padding. */
-.look-picker::after {
-  content: ""; position: absolute; right: 14px; top: 50%;
-  width: 6px; height: 6px; margin-top: -5px;
-  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg); pointer-events: none;
-}
+/* Look picker: over the lobby's preview, or in the live "Change look" menu */
 .look-options-title { margin: 0 0 6px; font-size: 13px; color: var(--color-text-muted); }
 .look-options-title strong { font-weight: 600; color: var(--color-text); }
 .look-options { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
@@ -552,8 +544,7 @@ html.qb-resuming #view-join { display: none; }
    so no action can race the host:join handshake that re-establishes this
    connection's identity server-side (see host.js's disconnect listener). */
 .host-wrap.reconnecting #view-main,
-.host-wrap.reconnecting #lobby-strip,
-.host-wrap.reconnecting .look-picker { pointer-events: none; opacity: .5; }
+.host-wrap.reconnecting #lobby-strip { pointer-events: none; opacity: .5; }
 
 /* ------------------------------------------------------------------ */
 /* Lobby cards — laid out by .live-body, same columns as live           */
@@ -879,35 +870,74 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 /* Main layout — both phases (lobby and live)                           */
 /* ------------------------------------------------------------------ */
 .live-body {
-  /* Past ~1440px the board and Start just stretch into long flat bars. */
-  max-width: 1440px;
+  --live-nav: 42px;  /* height of the live board's top row */
+  max-width: 1600px;
   margin: 0 auto;
   display: flex;
   gap: 16px;
-  padding: 16px;
+  padding: 16px 24px 9vh;  /* the artwork stands in the bottom strip */
   align-items: flex-start;
 }
 
 /* The lobby is mostly a form, so it is a narrower page than the live
    board. */
-.live-body.lobby { max-width: 1200px; }
+.live-body.lobby { max-width: 1200px; padding: 16px; }
 
 .board-area { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-/* Positioning context for .board-modal-overlay while live (.preview-wrap
-   before Start) — the board only, so the sidebar stays usable. */
-.board-block { display: flex; flex-direction: column; gap: 12px; position: relative; }
+.board-block { display: flex; flex-direction: column; gap: 12px; }
+
+/* The live page's backdrop: the look's background and artwork only, slimmer
+   than on the presentation view so the board gets the room, and without the
+   big pieces that would stand behind the sidebar (--side-u: 0). */
+.stage-frame.live-backdrop { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; border-radius: 0; }
+.live-backdrop > .look {
+  --u: calc(.62 * min(1cqh, .5625cqw));
+  --side-u: 0px;
+  --pv-side: 0px;
+  --pv-sidebar: 0px;
+  /* These two line up with the presentation's stage, which isn't here */
+  --popper-right: 0px;
+  --food-right: 9cqw;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: var(--look-backdrop);
+}
 
 /* Board navigation */
-.board-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
-  box-shadow: var(--shadow-card);
+.live-nav { position: relative; }
+/* Equal side columns keep the board's name centred over the board */
+.board-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; min-height: var(--live-nav); }
+.board-nav-steps { grid-column: 2; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.board-nav .present-board-label { font-size: 20px; }
+.board-nav .btn-nav { background: var(--look-card); border-color: transparent; color: var(--color-text); flex-shrink: 0; }
+.board-nav .btn-nav:hover:not(:disabled) { background: var(--color-bg-subtle); }
+.board-nav .btn-nav:disabled { opacity: .55; }
+#look-btn { justify-self: end; }
+.look-menu {
+  position: absolute; z-index: 6; top: calc(100% + 8px); right: 0;  /* above .board-modal-overlay */
+  width: min(740px, 100%); padding: 14px;
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow-card-strong);
 }
-.board-nav-label { font-weight: 600; font-size: 14px; flex: 1; text-align: center; }
+.reveal-error {
+  margin: 0; padding: 10px 12px; font-size: 13px;
+  color: var(--color-danger); background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border); border-radius: var(--radius-md);
+}
+
+/* The live board: the presentation view's own board in a frame sized so the
+   page fits the window — header, top row and artwork strip take the rest. */
+.live-board-wrap { position: relative; }
+.stage-frame.live-board { aspect-ratio: auto; height: calc(91vh - 134px); min-height: 440px; overflow: visible; }
+.present-wrap.is-live { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; }
+/* Unlike the presentation, a tile never cuts off names: rows grow, and the
+   board scrolls */
+.is-live .board-grid-wrap { overflow: auto; }
+.present-wrap.is-live .board-grid { grid-template-rows: max-content; }
+.present-wrap.is-live .cell { min-height: auto; overflow: visible; overflow-wrap: anywhere; }
+.present-wrap.is-live .cell:not(.cell-unplayed) { font-size: max(14px, 2.35cqh); }
+.is-live .cell:hover { opacity: 1; box-shadow: inset 0 0 0 3px var(--look-header); }
 
 .btn-nav {
   padding: 6px 14px;
@@ -995,32 +1025,27 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 }
 
 /* Board modal — covers only the board, shared by the pre-Start peek and the live reveal
-   flow. The board is deliberately dimmed/inert behind it — there's no
+   flow. Always wears the look: the presentation view's own question-panel colours. The board is deliberately dimmed/inert behind it — there's no
    longer a border-highlight equivalent to .cell-scoring on the grid
    itself; the modal's own header is the "which tile" indicator. */
 .board-modal-overlay {
   position: absolute;
   inset: 0;
-  /* .board-area's own height is content-driven (a small board can be
-     quite short) — floor it so the modal always has enough room for a
-     typical reveal panel, regardless of how short the board grid is.
-     A taller board-area (more categories/rows) still governs when it
-     naturally exceeds this floor. 640px comfortably fits the
-     question+image+answer+buttons content measured in practice
-     (~510-530px) plus a few scoring rows; a large roster still falls
-     back to .board-modal's own internal scroll, by design. */
-  min-height: 640px;
   background: var(--color-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 16px;
   z-index: 5;
   border-radius: var(--radius-lg);
 }
+/* Past the board's edge, so no tile corners show around it */
+.live-board-wrap .board-modal-overlay { inset: -8px; }
 
 .board-modal {
+  color: var(--color-text);
   background: var(--color-surface);
+  border: var(--look-panel-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card-strong);
   padding: 24px;
@@ -1047,7 +1072,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--look-rule);
 }
 .panel-player-row:last-child { border-bottom: none; }
 
@@ -1056,21 +1081,23 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .score-input {
   width: 80px;
   padding: 7px 10px;
-  border: 1px solid var(--color-border-input);
+  color: var(--color-text);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--look-rule);
   border-radius: var(--radius-sm);
   font-size: 14px;
   text-align: right;
-  outline: none;
 }
-.score-input:focus { border-color: var(--color-primary); }
+.score-input::placeholder { color: var(--color-text-muted); }
 
 .btn-quickfill {
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--look-rule);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  color: var(--color-text);
   background: var(--color-bg-subtle);
   white-space: nowrap;
 }
@@ -1078,35 +1105,34 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 
 .btn-close-question {
   width: 100%;
-  margin-top: 16px;
   padding: 12px;
-  background: var(--color-surface);
-  color: var(--color-primary);
-  border: 1.5px solid var(--color-primary);
+  background: var(--look-header);
+  color: var(--look-header-text);
+  border: 0;
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
-.btn-close-question:hover { background: var(--color-primary-light); }
+.btn-close-question:hover { filter: brightness(1.07); }
 
-.panel-hint { text-align: center; font-size: 12px; color: var(--color-text-faint); margin-top: 8px; }
+.panel-hint { text-align: center; font-size: 12px; color: var(--color-text-muted); margin-top: 8px; }
 
 .btn-cancel-reveal {
   width: 100%;
   margin-top: 10px;
   padding: 10px;
-  background: var(--color-surface);
-  color: var(--color-danger);
-  border: 1.5px solid var(--color-danger);
+  background: none;
+  color: var(--color-text);
+  border: 1px solid var(--look-rule);
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
-.btn-cancel-reveal:hover { background: var(--color-border-subtle); }
+.btn-cancel-reveal:hover { background: var(--color-bg-subtle); }
 
-/* Pre-Start Q&A peek (reuses .board-modal/.panel-header/.panel-title) */
+/* Question, picture and answer, the same before Start and live */
 .peek-question { font-size: 16px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; white-space: pre-line; }
 .peek-media-row {
   display: flex;
@@ -1127,22 +1153,13 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   object-fit: contain;
   border-radius: var(--radius-md);
 }
-.peek-answer { font-size: 14px; color: var(--color-text-secondary); padding-top: 12px; margin-bottom: 12px; border-top: 1px solid var(--color-border-subtle); white-space: pre-line; }
-
-/* The question panel over the preview wears the look: the presentation
-   view's own question-panel colours. */
-.preview-wrap .board-modal-overlay { min-height: 0; padding: 16px; }
-.board-modal.look { color: var(--color-text); border: var(--look-panel-border); }
-.board-modal.look .peek-answer { border-color: var(--look-rule); font-weight: 600; color: var(--color-success-strong-text); }
-.board-modal.look .peek-answer strong { font-weight: 500; color: var(--color-text-muted); }
+.peek-answer { font-size: 14px; font-weight: 600; color: var(--color-success-strong-text); padding-top: 12px; margin-bottom: 12px; border-top: 1px solid var(--look-rule); white-space: pre-line; }
+.peek-answer strong { font-weight: 500; color: var(--color-text-muted); }
 /* Small enough for a question's and an answer's picture to show together */
-.board-modal.look .peek-media { max-height: 120px; }
+.preview-wrap .peek-media { max-height: 120px; }
 /* Pinned to the panel's foot, so a tall picture never pushes the way out
    below the fold. Spans the panel's 24px padding. */
 .panel-foot { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 12px 24px 24px; background: var(--color-surface); }
-.board-modal.look .btn-close-question { margin: 0; background: var(--look-header); color: var(--look-header-text); border-color: transparent; }
-.board-modal.look .btn-close-question:focus-visible { outline: 3px solid var(--color-text); outline-offset: 2px; }
-
 /* ------------------------------------------------------------------ */
 /* Sidebar                                                              */
 /* ------------------------------------------------------------------ */
@@ -1151,6 +1168,20 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
    padding), and sticky so the joined count stays in view while the QM
    scrolls the board. */
 .sidebar.lobby { width: 280px; position: sticky; top: 16px; }
+/* Live: the cards wear the look, and start level with the board */
+.sidebar.look { color: var(--color-text); padding-top: calc(var(--live-nav) + 12px); }
+.sidebar.look .card { background: var(--look-card); }
+.sidebar.look button { color: var(--color-text); }
+.sidebar.look input { color: var(--color-text); background: var(--color-bg-subtle); border-color: var(--look-rule); }
+.sidebar.look .btn-queue, .sidebar.look .btn-add-player { background: var(--color-bg-subtle); border-color: var(--look-rule); }
+.sidebar.look .btn-queue:hover, .sidebar.look .btn-add-player:hover { background: var(--color-border); }
+/* A whole sentence here, so it can take two lines */
+.sidebar .queue-locked-badge { padding: 4px 8px; line-height: 1.4; border-radius: var(--radius-sm); }
+.sidebar.look .btn-remove-player { color: var(--color-text-muted); }
+.sidebar.look .btn-remove-player:hover { color: var(--color-text); }
+/* The app's accent colour isn't made for the looks' cards; their text is */
+.sidebar.look :focus-visible, .board-modal :focus-visible { outline: 3px solid var(--color-text); outline-offset: 2px; }
+.board-nav .btn-nav:focus-visible { outline: 3px solid var(--color-text); outline-offset: -4px; }
 /* No quiz yet: share/players step back so the upload card leads. The
    link and code stay fully usable. */
 .sidebar.is-quiet .card { background: none; box-shadow: none; border: 1px solid var(--color-border); }
@@ -1228,13 +1259,12 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .add-player-form { display: flex; gap: 6px; margin-top: 4px; }
 .add-player-input {
   flex: 1;
+  min-width: 0;  /* shrink, so the button stays inside the card */
   padding: 8px 10px;
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-sm);
   font-size: 13px;
-  outline: none;
 }
-.add-player-input:focus { border-color: var(--color-primary); }
 .add-player-input::placeholder { color: var(--color-text-faint); }
 .btn-add-player {
   padding: 8px 12px;
@@ -1268,6 +1298,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 .present-wrap {
   --px: 1px;
   --u: min(1cqh, .5625cqw);  /* artwork unit — see "Presentation looks" below */
+  --side-u: var(--u);        /* the same, for pieces that stand behind the sidebar */
   --pv-top: max(10 * var(--px), 2.7cqh);
   --pv-side: max(16 * var(--px), 4cqh);
   --pv-bottom: calc(14.2 * var(--u));  /* the strip the artwork stands in */
@@ -1548,8 +1579,8 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
 /* Presentation looks (SPEC.md §8)                                      */
 /* ------------------------------------------------------------------ */
 /* One token block per look, for any element with class "look" and that
-   data-look: the presentation view, and on the host page the preview and
-   the question panel over it. Each block re-values the shared tokens for
+   data-look: the presentation view, and on the host page the preview, the
+   question panel and, once live, the backdrop, board and sidebar. Each block re-values the shared tokens for
    that element only, and is the only place its raw colours live (its
    artwork, static/img/looks/, has its own). Every look has one palette
    whatever the light/dark theme.
@@ -1706,9 +1737,9 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   background:
     url("../img/looks/celebration-bunting-left.svg") 0 0 / auto calc(8.64 * var(--u)) no-repeat,
     url("../img/looks/celebration-bunting-right.svg") 100% 0 / auto calc(8.64 * var(--u)) no-repeat,
-    url("../img/looks/celebration-balloons.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 15.8 * var(--u)) bottom 0 / auto calc(38.27 * var(--u)) no-repeat,
+    url("../img/looks/celebration-balloons.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 15.8 * var(--u)) bottom 0 / auto calc(38.27 * var(--side-u)) no-repeat,
     url("../img/looks/celebration-popper-left.svg") 0 100% / auto calc(17.28 * var(--u)) no-repeat,
-    url("../img/looks/celebration-popper-right.svg") right 14.58cqw bottom 0 / auto calc(17.28 * var(--u)) no-repeat,
+    url("../img/looks/celebration-popper-right.svg") right var(--popper-right, 14.58cqw) bottom 0 / auto calc(17.28 * var(--u)) no-repeat,
     url("../img/looks/celebration-gifts.svg") left 30.9cqw bottom 0 / auto calc(13.58 * var(--u)) no-repeat,
     url("../img/looks/celebration-floor.svg") 0 100% / 100% calc(8.4 * var(--u)) no-repeat;
 }
@@ -1761,7 +1792,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/travel-hills.svg") 0 100% / auto calc(14.81 * var(--u)) no-repeat,
     url("../img/looks/travel-plane.svg") 100% 0 / auto calc(8.64 * var(--u)) no-repeat,
     url("../img/looks/travel-clouds.svg") calc(7.41 * var(--u)) calc(1.23 * var(--u)) / auto calc(7.41 * var(--u)) no-repeat,
-    url("../img/looks/travel-sun.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 24.07 * var(--u)) bottom calc(-8.02 * var(--u)) / auto calc(53.09 * var(--u)) no-repeat;
+    url("../img/looks/travel-sun.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 24.07 * var(--u)) bottom calc(-8.02 * var(--u)) / auto calc(53.09 * var(--side-u)) no-repeat;
 }
 /* Luggage tags: cut top corners and a punched hole, in two colours */
 .look[data-look="travel"] .cell-header {
@@ -1821,11 +1852,11 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   background:
     url("../img/looks/food-top-left.svg") 0 0 / auto calc(9.88 * var(--u)) no-repeat,
     url("../img/looks/food-top-right.svg") 100% 0 / auto calc(9.88 * var(--u)) no-repeat,
-    url("../img/looks/food-fruit-bowl.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 15.8 * var(--u)) bottom calc(6.42 * var(--u)) / auto calc(29.63 * var(--u)) no-repeat,
+    url("../img/looks/food-fruit-bowl.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 15.8 * var(--u)) bottom calc(6.42 * var(--u)) / auto calc(29.63 * var(--side-u)) no-repeat,
     url("../img/looks/food-anise.svg") right calc(2.47 * var(--u)) bottom 0 / auto calc(7.9 * var(--u)) no-repeat,
     url("../img/looks/food-left.svg") 0 100% / auto calc(13.58 * var(--u)) no-repeat,
     url("../img/looks/food-curry.svg") calc(50% - 5.8 * var(--u)) 100% / auto calc(12.84 * var(--u)) no-repeat,
-    url("../img/looks/food-right.svg") right 18.6cqw bottom 0 / auto calc(12.84 * var(--u)) no-repeat;
+    url("../img/looks/food-right.svg") right var(--food-right, 18.6cqw) bottom 0 / auto calc(12.84 * var(--u)) no-repeat;
 }
 
 .look[data-look="halloween"] {
@@ -1878,7 +1909,7 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
     url("../img/looks/halloween-house.svg") calc(50% - 0.62 * var(--u)) 100% / auto calc(14.81 * var(--u)) no-repeat,
     url("../img/looks/halloween-cat.svg") right calc(39.51 * var(--u)) bottom 0 / auto calc(11.11 * var(--u)) no-repeat,
     url("../img/looks/halloween-hills.svg") 50% 100% / auto calc(11.11 * var(--u)) no-repeat,
-    url("../img/looks/halloween-moon.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 22.1 * var(--u)) bottom calc(3.83 * var(--u)) / auto calc(43.21 * var(--u)) no-repeat,
+    url("../img/looks/halloween-moon.svg") right calc(var(--pv-side) + var(--pv-sidebar) / 2 - 22.1 * var(--u)) bottom calc(3.83 * var(--u)) / auto calc(43.21 * var(--side-u)) no-repeat,
     url("../img/looks/halloween-top-left.svg") 0 0 / auto calc(10.62 * var(--u)) no-repeat,
     url("../img/looks/halloween-top-right.svg") 100% 0 / auto calc(10.62 * var(--u)) no-repeat;
 }
@@ -1961,7 +1992,17 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   .host-header h1 { font-size: 14px; }
 
   /* Live view — stack vertically, sidebar above board */
-  .live-body { flex-direction: column; align-items: stretch; padding: 10px; gap: 10px; }
+  .live-body, .live-body.lobby { flex-direction: column; align-items: stretch; padding: 10px; gap: 10px; }
+  .live-body:not(.lobby) { padding-bottom: 9vh; }
+  .sidebar.look { padding-top: 0; }
+  /* Board name on its own line, the three buttons under it */
+  .board-nav { display: flex; flex-wrap: wrap; }
+  .board-nav-steps { display: contents; }
+  .board-nav .present-board-label { order: -1; flex: 1 0 100%; width: auto; text-align: center; font-size: 17px; }
+  #look-btn { margin-left: auto; }
+  .stage-frame.live-board { height: auto; aspect-ratio: 4 / 3; min-height: 0; }
+  .live-board-wrap:has(.board-modal-overlay:not(.hidden)) { min-height: 560px; }
+  .live-board-wrap .board-modal-overlay { inset: 0; }
   .sidebar, .sidebar.lobby { width: 100%; order: -1; position: static; }
   /* Lobby — upload first, then who's in, then the board: the column
      wrapper steps aside so the sidebar can sit between its two cards. */
@@ -2005,7 +2046,9 @@ button.present-link { background: none; font-family: inherit; cursor: pointer; }
   .look-option { flex: 0 0 112px; }
   .preview-wrap:has(.board-modal-overlay:not(.hidden)) { min-height: 340px; }
 
-  /* Board cells — smaller, still scrollable */
+  /* Board cells — smaller, and the live board scrolls sideways */
+  .is-live .board-grid { --min-col: 72px; }
+  .stage-frame.live-board { aspect-ratio: auto; height: 460px; }
   .cell { min-width: 64px; min-height: 40px; font-size: 11px; padding: 8px 4px; }
   .cell-unplayed { font-size: 13px; }
 }

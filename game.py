@@ -219,7 +219,7 @@ class Game:
         if question_id not in self._all_questions:
             raise ValueError("Unknown question")
         if self.live_question and self.live_question["question_id"] != question_id:
-            raise ValueError("Another question is already live")
+            raise ValueError("Close the open question first")
         reviewing = question_id in self.closed_questions
         self.live_question = {
             "question_id": question_id,
@@ -230,22 +230,22 @@ class Game:
 
     def answer_reveal(self) -> None:
         if not self.live_question:
-            raise ValueError("No question is currently revealed")
+            raise ValueError("No question is open")
         if self.live_question["status"] != "revealed":
-            raise ValueError("Answer can only be revealed from an active question reveal")
+            raise ValueError("The answer is already showing")
         self.live_question["status"] = "answer_shown"
         self._log("answer_reveal", question_id=self.live_question["question_id"])
 
     def question_cancel(self) -> None:
         if not self.live_question:
-            raise ValueError("No question is currently live")
+            raise ValueError("No question is open")
         self._log("question_cancel", question_id=self.live_question["question_id"])
         self.live_question = None
         self._clear_queue()
 
     def select_board(self, index: int) -> None:
         if self.live_question:
-            raise ValueError("Cannot change boards while a question is live")
+            raise ValueError("Close the question before you change boards")
         if not (0 <= index < len(self._boards)):
             raise ValueError("Unknown board")
         self.current_board_index = index
@@ -340,9 +340,9 @@ class Game:
 
     def remove_from_roster(self, player_id: str) -> None:
         if self.phase != "live":
-            raise ValueError("No roster to remove from before Start")
+            raise ValueError("The quiz hasn't started yet")
         if player_id not in self.roster:
-            raise ValueError("Unknown roster member")
+            raise ValueError("That player isn't on the scorecard")
         self.roster.remove(player_id)
         self.scores.pop(player_id, None)
         self.players.pop(player_id, None)
@@ -356,7 +356,7 @@ class Game:
             and self.live_question["question_id"] == question_id
             and self.live_question["status"] == "answer_shown"
         ):
-            raise ValueError("Question must be revealed and its answer shown before scoring")
+            raise ValueError("Reveal the answer before you save scores")
 
         # Clear prior entries for this question
         for pid in self.scores:

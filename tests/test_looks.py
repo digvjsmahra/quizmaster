@@ -91,8 +91,11 @@ def test_late_windows_get_the_current_look(room):  # noqa: F811
     page = http.get(f"/present/{join_code}/{host_token}").get_data(as_text=True)
     assert 'id="present-wrap" data-look="celebration"' in page
     page = http.get(f"/host/{join_code}/{host_token}").get_data(as_text=True)
-    assert '<option value="celebration" selected>' in page
+    assert 'data-look="celebration" aria-pressed="true"' in page
+    # Everything that wears the look is served in it, not just the preview.
     assert 'id="preview-stage" data-look="celebration"' in page
+    assert 'class="look-option" data-look="standard"' in page
+    assert page.replace('class="look-option" data-look="standard"', "").count('data-look="standard"') == 0
 
 
 def test_replacing_the_quiz_keeps_the_look(room):  # noqa: F811

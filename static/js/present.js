@@ -74,9 +74,14 @@
       categories.forEach(cat => {
         const cellData = grid[cat] && grid[cat][String(val)];
         const cell = document.createElement('div');
+        // No question here: an empty div keeps the place, with no tile.
+        if (!cellData) {
+          container.appendChild(cell);
+          return;
+        }
         cell.className = 'cell';
 
-        if (!cellData || cellData.state === 'unplayed') {
+        if (cellData.state === 'unplayed') {
           cell.classList.add('cell-unplayed');
           cell.textContent = val;
         } else if (cellData.state === 'awarded') {

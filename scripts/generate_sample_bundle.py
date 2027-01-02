@@ -26,6 +26,8 @@ ROWS = [
      "question": "What is the capital of France?", "answer": "Paris"},
     {"board": "Board 1", "category": "Capitals", "value": 20,
      "question": "What is the capital of Japan?", "answer": "Tokyo"},
+    {"board": "Board 1", "category": "Capitals", "value": 30,
+     "question": "What is the capital of Australia?", "answer": "Canberra"},
 
     {"board": "Board 1", "category": "Movies", "value": 10,
      "question": "Name this movie from its poster", "answer": "Inception",

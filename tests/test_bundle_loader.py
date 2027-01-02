@@ -247,6 +247,52 @@ def test_unreferenced_media_file_is_a_warning_not_error():
     assert any("orphan.png" in w for w in result.warnings)
 
 
+def _rows(board, category, values):
+    return [
+        {"board": board, "category": category, "value": v, "question": "Q", "answer": "A"}
+        for v in values
+    ]
+
+
+def test_category_missing_one_value_is_a_warning():
+    rows = _rows("Board 1", "Movies", [10, 20, 30]) + _rows("Board 1", "Capitals", [10, 20])
+    result = parse_bundle(make_bundle(rows))
+    assert result.errors == []
+    assert result.boards is not None
+    assert result.warnings == ["Board 1: Capitals has no 30-point question"]
+
+
+def test_category_missing_several_values_is_one_warning():
+    rows = _rows("Board 1", "Movies", [50, 40, 30, 20, 10]) + _rows("Board 1", "Capitals", [10, 20])
+    result = parse_bundle(make_bundle(rows))
+    assert result.warnings == ["Board 1: Capitals has no questions for 30, 40 and 50 points"]
+
+
+def test_each_uneven_category_gets_its_own_warning():
+    rows = _rows("Board 1", "Movies", [10, 30]) + _rows("Board 1", "Capitals", [10, 20])
+    result = parse_bundle(make_bundle(rows))
+    assert result.warnings == [
+        "Board 1: Movies has no 20-point question",
+        "Board 1: Capitals has no 30-point question",
+    ]
+
+
+def test_boards_with_different_values_do_not_warn():
+    rows = (
+        _rows("Board 1", "Movies", [10, 20]) + _rows("Board 1", "Capitals", [10, 20])
+        + _rows("Board 2", "Science", [100, 200]) + _rows("Board 2", "History", [100, 200])
+    )
+    assert parse_bundle(make_bundle(rows)).warnings == []
+
+
+def test_rejected_bundle_has_no_missing_question_warnings():
+    rows = _rows("Board 1", "Movies", [10, 20]) + _rows("Board 1", "Capitals", [10, 20])
+    rows[-1]["answer"] = None  # Capitals 20 is there, just invalid
+    result = parse_bundle(make_bundle(rows))
+    assert result.boards is None
+    assert result.warnings == []
+
+
 def test_media_names_reflects_all_files_in_media_folder():
     rows = [
         {"board": "1", "category": "History", "value": 10, "question": "Q", "answer": "A", "question_media": "pic.jpg"}

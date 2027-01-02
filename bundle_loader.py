@@ -422,6 +422,9 @@ def parse_bundle(fileobj) -> BundleParseResult:
             for base, (basename, fmt) in sorted(resolved_media.items())
             if base not in referenced_bases
         ]
+        # Only once every row is valid: a rejected row isn't a missing one.
+        if not errors:
+            warnings = _missing_question_warnings(boards) + warnings
 
         return BundleParseResult(
             boards=boards if not errors else None,
@@ -429,6 +432,27 @@ def parse_bundle(fileobj) -> BundleParseResult:
             warnings=warnings,
             media_names=media_names,
         )
+
+
+def _missing_question_warnings(boards: dict[str, list[BundleQuestion]]) -> list[str]:
+    """One warning per category that lacks a value used elsewhere on its board.
+
+    Legal (the board leaves the place empty), but often a forgotten row.
+    """
+    warnings = []
+    for board, questions in boards.items():
+        board_values = {q.value for q in questions}
+        by_category: dict[str, set[int]] = {}
+        for q in questions:
+            by_category.setdefault(q.category, set()).add(q.value)
+        for category, values in by_category.items():
+            missing = [str(v) for v in sorted(board_values - values)]
+            if len(missing) == 1:
+                warnings.append(f"{board}: {category} has no {missing[0]}-point question")
+            elif missing:
+                listed = f"{', '.join(missing[:-1])} and {missing[-1]}"
+                warnings.append(f"{board}: {category} has no questions for {listed} points")
+    return warnings
 
 
 def extract_media(fileobj, dest_dir: str) -> None:

@@ -203,7 +203,7 @@
   const EXAMPLE = {
     label: 'Board 1 of 2 — Around the world',
     grid: Object.fromEntries(['Capitals', 'Landmarks', 'Rivers and seas', 'Street food', 'Festivals']
-      .map(cat => [cat, { 10: null, 20: null, 30: null, 40: null, 50: null }])),
+      .map(cat => [cat, Object.fromEntries([10, 20, 30, 40, 50].map(val => [val, { state: 'unplayed' }]))])),
     players: ['Meera', 'Arjun', 'Zoya', 'Kabir'].map(name => ({ name })),
   };
 
@@ -277,10 +277,15 @@
         const qid = `${board}:${cat}:${val}`;
         const cellData = grid[cat] && grid[cat][String(val)];
         const cell = document.createElement('div');
+        // No question here: an empty div keeps the place, with no tile.
+        if (!cellData) {
+          container.appendChild(cell);
+          return;
+        }
         cell.className = 'cell';
         cell.dataset.qid = qid;
 
-        if (!cellData || cellData.state === 'unplayed') {
+        if (cellData.state === 'unplayed') {
           cell.classList.add('cell-unplayed');
           cell.textContent = val;
         } else if (cellData.state === 'awarded') {
@@ -810,9 +815,9 @@
     listEl.innerHTML = items.map(item => `<li>${esc(formatFn(item))}</li>`).join('');
   }
 
-  // The loader's one warning today (bundle_loader.py parse_bundle). Matched
-  // here only to group them; anything else is listed as written, so a new
-  // warning type is never lost.
+  // The loader's warning for an unused picture (bundle_loader.py
+  // parse_bundle), matched here only to group them. Anything else, such as a
+  // category with no question for a value, is listed as written.
   const UNUSED_MEDIA_WARNING = /^Media file (['"])(.+)\1 is not referenced by any question in the quiz$/;
 
   // Warnings never block Start, so they collapse to one line. Shown on
